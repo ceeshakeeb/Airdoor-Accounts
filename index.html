@@ -870,6 +870,7 @@
     <div class="nav-item" data-page="amc" onclick="showPage('amc')"><span class="icon">🔧</span> AMC Contracts <span class="badge" id="badge-amc-expiring" style="background:var(--red);display:none">0</span></div>
     <div class="nav-item" data-page="projects" onclick="showPage('projects')"><span class="icon">🏗️</span> Projects / Jobs</div>
     <div class="nav-item" data-page="purchases" onclick="showPage('purchases')"><span class="icon">📦</span> Purchases</div>
+    <div class="nav-item" data-page="purchaseOrders" onclick="showPage('purchaseOrders')"><span class="icon">🛒</span> Purchase Orders <span class="badge" id="badge-po">0</span></div>
     <div class="nav-item" data-page="expenses" onclick="showPage('expenses')"><span class="icon">💸</span> Expenses</div>
     <div class="nav-item" data-page="salary" onclick="showPage('salary')"><span class="icon">💼</span> Salary / Labour</div>
     <div class="nav-item" data-page="deposits" onclick="showPage('deposits')"><span class="icon">🔐</span> Security Deposits</div>
@@ -1196,7 +1197,8 @@
           <select id="list-filter-customer" onchange="renderList()" style="font-size:13px;padding:8px 12px;min-width:160px"><option value="">All Customers</option></select>
           <select id="list-filter-project" onchange="renderList()" style="font-size:13px;padding:8px 12px;min-width:160px"><option value="">All Projects</option></select>
           <select id="list-filter-fy" onchange="renderList()" style="font-size:13px;padding:8px 12px;min-width:130px"><option value="">All Years</option></select>
-          <button class="btn btn-outline" onclick="document.getElementById('search-box').value='';document.getElementById('list-filter-customer').value='';document.getElementById('list-filter-project').value='';document.getElementById('list-filter-fy').value='';renderList()">Clear</button>
+          <select id="list-filter-mon" onchange="renderList()" style="font-size:13px;padding:8px 12px;min-width:130px"><option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
+          <button class="btn btn-outline" onclick="document.getElementById('search-box').value='';document.getElementById('list-filter-customer').value='';document.getElementById('list-filter-project').value='';document.getElementById('list-filter-fy').value='';document.getElementById('list-filter-mon').value='';renderList()">Clear</button>
           <button class="btn btn-gold" onclick="startNewDocument()">＋ New Document</button>
         </div>
       </div>
@@ -1738,8 +1740,9 @@
       </div>
       <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap">
         <select id="pay-filter-customer" onchange="renderPayments()" style="font-size:13px;padding:8px 12px;min-width:180px"><option value="">All Customers</option></select>
-        <input type="month" id="pay-filter-month" onchange="renderPayments()" style="font-size:13px;padding:8px 12px" />
-        <button class="btn btn-outline" onclick="document.getElementById('pay-filter-customer').value='';document.getElementById('pay-filter-month').value='';renderPayments()">Clear</button>
+        <select id="pay-filter-mon" onchange="renderPayments()" style="font-size:13px;padding:8px 12px;min-width:130px"><option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
+        <select id="pay-filter-yr" onchange="renderPayments()" style="font-size:13px;padding:8px 12px;min-width:110px"><option value="">All Years</option></select>
+        <button class="btn btn-outline" onclick="['pay-filter-customer','pay-filter-mon','pay-filter-yr'].forEach(i=>document.getElementById(i).value='');renderPayments()">Clear</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -1981,6 +1984,90 @@
       </div>
       <div class="table-wrap" style="padding:0;overflow:visible">
         <div id="pa-preview"></div>
+      </div>
+    </div>
+
+
+    <!-- PURCHASE ORDERS : LIST -->
+    <div class="page" id="page-purchaseOrders">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Purchase Orders</div>
+          <div style="color:var(--gray600);font-size:13px;margin-top:4px">Simple order sheets sent to suppliers (no tax / bank details, not valid as an invoice)</div>
+        </div>
+        <button class="btn btn-gold" onclick="newPO()">＋ New Purchase Order</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:16px 0 24px">
+        <div class="stat-card blue" data-icon="🛒"><div class="stat-label">Total POs</div><div class="stat-value" id="po-stat-count">0</div><div class="stat-sub">Based on current filter</div></div>
+        <div class="stat-card gold" data-icon="📤"><div class="stat-label">Issued</div><div class="stat-value" id="po-stat-issued">0</div><div class="stat-sub">Awaiting delivery</div></div>
+        <div class="stat-card green" data-icon="✅"><div class="stat-label">Received</div><div class="stat-value" id="po-stat-received">0</div><div class="stat-sub">Delivered / closed</div></div>
+        <div class="stat-card red" data-icon="🚚"><div class="stat-label">Suppliers</div><div class="stat-value" id="po-stat-suppliers">0</div><div class="stat-sub">Distinct</div></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap">
+        <input type="text" id="po-filter-supplier" placeholder="🔍 Search PO no. / supplier…" oninput="renderPurchaseOrders()" style="font-size:13px;padding:8px 12px;min-width:200px" />
+        <select id="po-filter-proj" onchange="renderPurchaseOrders()" style="font-size:13px;padding:8px 12px;min-width:160px"><option value="">All Projects</option></select>
+        <select id="po-filter-status" onchange="renderPurchaseOrders()" style="font-size:13px;padding:8px 12px"><option value="">All Status</option><option>Draft</option><option>Issued</option><option>Received</option><option>Cancelled</option></select>
+        <select id="po-filter-mon" onchange="renderPurchaseOrders()" style="font-size:13px;padding:8px 12px;min-width:130px"><option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
+        <select id="po-filter-yr" onchange="renderPurchaseOrders()" style="font-size:13px;padding:8px 12px;min-width:110px"><option value="">All Years</option></select>
+        <button class="btn btn-outline" onclick="['po-filter-supplier','po-filter-proj','po-filter-status','po-filter-mon','po-filter-yr'].forEach(i=>document.getElementById(i).value='');renderPurchaseOrders()">Clear</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>PO No.</th><th>Date</th><th>Supplier</th><th>Project / Site</th><th>Items</th><th>Delivery By</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="po-tbody"><tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🛒</div><h3>No purchase orders yet</h3><p>Click "New Purchase Order" to create one</p></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PURCHASE ORDERS : FORM -->
+    <div class="page" id="page-poForm">
+      <div class="section-header">
+        <div class="section-title" id="po-form-title">New Purchase Order</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-outline" onclick="showPage('purchaseOrders')">← Back</button>
+          <button class="btn btn-blue" onclick="previewPO()">👁 Preview</button>
+          <button class="btn btn-outline" onclick="savePO('Draft')">📝 Save as Draft</button>
+          <button class="btn btn-gold" onclick="savePO('Issued')">✅ Save &amp; Issue</button>
+        </div>
+      </div>
+      <input type="hidden" id="po-edit-id" />
+      <div class="form-card">
+        <div class="form-title"><span>🛒</span> Order Details</div>
+        <div class="form-grid">
+          <div class="form-group"><label>PO Number</label><input type="text" id="po-number" /></div>
+          <div class="form-group"><label>PO Date</label><input type="date" id="po-date" onchange="poAutoNumberIfNew()" /></div>
+          <div class="form-group"><label>Supplier / Vendor</label><input type="text" id="po-supplier" list="po-supplier-list" placeholder="Supplier name" /><datalist id="po-supplier-list"></datalist></div>
+          <div class="form-group"><label>Supplier Contact</label><input type="text" id="po-contact" placeholder="Phone / email (optional)" /></div>
+          <div class="form-group full"><label>Supplier Address</label><input type="text" id="po-address" placeholder="Optional" /></div>
+          <div class="form-group"><label>Project / Delivery Site</label><input type="text" id="po-project" list="po-project-list" placeholder="Project name" /><datalist id="po-project-list"></datalist></div>
+          <div class="form-group"><label>Delivery Required By</label><input type="date" id="po-delivery" /></div>
+          <div class="form-group full"><label>Delivery Address <span style="font-size:10px;color:var(--gray400);font-weight:400">(optional — site address)</span></label><input type="text" id="po-delivery-address" /></div>
+          <div class="form-group"><label>Status</label><select id="po-status"><option>Draft</option><option>Issued</option><option>Received</option><option>Cancelled</option></select></div>
+        </div>
+      </div>
+      <div class="form-card">
+        <div class="form-title"><span>📦</span> Items Ordered</div>
+        <div style="display:grid;grid-template-columns:40px 1fr 90px 110px 40px;gap:8px;font-size:11px;font-weight:700;color:var(--gray600);margin-bottom:6px"><div>#</div><div>Item Description</div><div>Qty</div><div>Unit</div><div></div></div>
+        <div id="po-items-container"></div>
+        <button class="btn btn-outline" style="margin-top:10px" onclick="addPOItem()">＋ Add Item</button>
+      </div>
+      <div class="form-card">
+        <div class="form-title"><span>📝</span> Terms / Notes</div>
+        <div class="form-group full"><textarea id="po-notes" rows="3" placeholder="e.g. Material test certificates required. Deliver between 9 AM – 5 PM."></textarea></div>
+      </div>
+    </div>
+
+    <!-- PURCHASE ORDERS : PREVIEW -->
+    <div class="page" id="page-poPreview">
+      <div class="section-header">
+        <div class="section-title">Purchase Order Preview</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-outline" id="po-preview-back" onclick="showPage('poForm')">← Edit</button>
+          <button class="btn btn-blue" onclick="downloadPOPDF()">⬇ Download PDF</button>
+        </div>
+      </div>
+      <div class="table-wrap" style="padding:0;overflow:auto">
+        <div id="po-preview"></div>
       </div>
     </div>
 
@@ -2860,6 +2947,7 @@ function listenToData() {
   listenToProjectVouchers();
   listenToSyncedSalary();
   listenToPaymentAdvices();
+  listenToPurchaseOrders();
 }
 
 let currentUser = null;
@@ -2867,8 +2955,8 @@ let currentRole = 'accountant'; // admin | accountant
 
 // Role permission map: which nav pages each role can see
 const ROLE_PAGES = {
-  admin: ['dashboard','new','list','invoiceHistory','customers','amc','projects','purchases','expenses','salary','payments','deposits','notes','reports','settings','paymentAdvice','paymentAdviceForm','paPreview'],
-  accountant: ['dashboard','new','list','invoiceHistory','customers','amc','projects','purchases','expenses','salary','payments','deposits','notes','reports','paymentAdvice','paymentAdviceForm','paPreview']
+  admin: ['dashboard','new','list','invoiceHistory','customers','amc','projects','purchases','expenses','salary','payments','deposits','notes','reports','settings','paymentAdvice','paymentAdviceForm','paPreview','purchaseOrders','poForm','poPreview'],
+  accountant: ['dashboard','new','list','invoiceHistory','customers','amc','projects','purchases','expenses','salary','payments','deposits','notes','reports','paymentAdvice','paymentAdviceForm','paPreview','purchaseOrders','poForm','poPreview']
 };
 
 function authSubmit() {
@@ -3110,6 +3198,7 @@ function showPage(name) {
   if (name === 'invoiceHistory') { renderInvoiceHistory(); }
   if (name === 'paymentAdvice') { renderPaymentAdvices(); }
   if (name === 'paymentAdviceForm') { populatePADropdowns(); }
+  if (name === 'purchaseOrders') { renderPurchaseOrders(); }
 }
 
 function selectType(type) {
@@ -3912,11 +4001,13 @@ function renderList() {
   const custF = document.getElementById('list-filter-customer')?.value || '';
   const projF = document.getElementById('list-filter-project')?.value || '';
   const fyF = document.getElementById('list-filter-fy')?.value || '';
+  const monF = document.getElementById('list-filter-mon')?.value || '';
   let filtered = documents;
   if (currentFilter !== 'all') filtered = filtered.filter(d => d.type === currentFilter);
   if (custF) filtered = filtered.filter(d => d.clientName === custF);
   if (projF) filtered = filtered.filter(d => d.worksite === projF);
   if (fyF) filtered = filtered.filter(d => fyOf(d.date) === fyF);
+  if (monF) filtered = filtered.filter(d => (d.date || '').slice(5, 7) === monF);
   if (q) filtered = filtered.filter(d => (d.clientName||'').toLowerCase().includes(q) || (d.number||'').toLowerCase().includes(q) || (d.worksite||'').toLowerCase().includes(q));
   const tbody = document.getElementById('list-tbody');
   if (filtered.length === 0) {
@@ -5720,10 +5811,10 @@ function renderPayments() {
   const tbody = document.getElementById('payments-tbody');
   if (!tbody) return;
   const custF = document.getElementById('pay-filter-customer')?.value || '';
-  const monF = document.getElementById('pay-filter-month')?.value || '';
+  fillYearFilter('pay-filter-yr', payments.map(p => p.date));
   let filtered = payments;
   if (custF) filtered = filtered.filter(p => p.customer === custF);
-  if (monF) filtered = filtered.filter(p => (p.date||'').startsWith(monF));
+  filtered = filtered.filter(p => matchMonthYear(p.date, document.getElementById('pay-filter-mon')?.value, document.getElementById('pay-filter-yr')?.value));
   if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">💳</div><h3>No payments found</h3></div></td></tr>'; }
   else {
     tbody.innerHTML = filtered.map(p => `<tr>
@@ -6949,6 +7040,323 @@ async function downloadPAPDF() {
   const fname = `Payment Advice${doc.raBillNo ? ' - ' + doc.raBillNo : ''}`.replace(/\//g, '-');
   await _renderAndDownloadPA(doc, fname);
 }
+
+
+// ═══════════════════════════════════════════════════════
+// SHARED MONTH / YEAR FILTER HELPERS
+// ═══════════════════════════════════════════════════════
+function fillYearFilter(selId, dates) {
+  const sel = document.getElementById(selId);
+  if (!sel) return;
+  const cur = sel.value;
+  const years = new Set((dates || []).map(d => (d || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y)));
+  years.add(String(new Date().getFullYear()));
+  sel.innerHTML = '<option value="">All Years</option>' + [...years].sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
+  sel.value = cur;
+}
+function matchMonthYear(dateStr, mon, yr) {
+  const d = dateStr || '';
+  if (mon && d.slice(5, 7) !== mon) return false;
+  if (yr && d.slice(0, 4) !== yr) return false;
+  return true;
+}
+
+// ═══════════════════════════════════════════════════════
+// PURCHASE ORDERS  (simple order sheet — deliberately NOT invoice-like:
+// no GST, no bank details, no totals, and an on-document "not an invoice" notice)
+// ═══════════════════════════════════════════════════════
+const PO_COL = 'purchaseOrders';
+let purchaseOrders = [];
+let poPreviewDoc = null;
+let poPreviewFromList = false;
+
+function poEsc(v) {
+  return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function listenToPurchaseOrders() {
+  _firestoreUnsubs.push(db.collection(PO_COL).onSnapshot(snap => {
+    purchaseOrders = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.number || '').localeCompare(a.number || ''));
+    const b = document.getElementById('badge-po'); if (b) b.textContent = purchaseOrders.length;
+    if (document.getElementById('page-purchaseOrders')?.classList.contains('active')) renderPurchaseOrders();
+  }, err => console.error('Purchase orders listener error:', err)));
+}
+
+function renderPurchaseOrders() {
+  const tbody = document.getElementById('po-tbody');
+  if (!tbody) return;
+  // keep project dropdown + year dropdown in sync with data
+  const pSel = document.getElementById('po-filter-proj');
+  if (pSel) {
+    const cur = pSel.value;
+    const names = [...new Set([...(projectsList || []).map(p => p.name), ...purchaseOrders.map(o => o.project)].filter(Boolean))].sort();
+    pSel.innerHTML = '<option value="">All Projects</option>' + names.map(n => `<option value="${poEsc(n)}">${poEsc(n)}</option>`).join('');
+    pSel.value = cur;
+  }
+  fillYearFilter('po-filter-yr', purchaseOrders.map(o => o.date));
+
+  const q = (document.getElementById('po-filter-supplier')?.value || '').toLowerCase();
+  const projF = document.getElementById('po-filter-proj')?.value || '';
+  const stF = document.getElementById('po-filter-status')?.value || '';
+  const monF = document.getElementById('po-filter-mon')?.value || '';
+  const yrF = document.getElementById('po-filter-yr')?.value || '';
+  let list = purchaseOrders;
+  if (q) list = list.filter(o => (o.supplier || '').toLowerCase().includes(q) || (o.number || '').toLowerCase().includes(q));
+  if (projF) list = list.filter(o => o.project === projF);
+  if (stF) list = list.filter(o => (o.status || 'Draft') === stF);
+  list = list.filter(o => matchMonthYear(o.date, monF, yrF));
+
+  const el = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  el('po-stat-count', list.length);
+  el('po-stat-issued', list.filter(o => o.status === 'Issued').length);
+  el('po-stat-received', list.filter(o => o.status === 'Received').length);
+  el('po-stat-suppliers', new Set(list.map(o => o.supplier).filter(Boolean)).size);
+
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🛒</div><h3>No purchase orders found</h3></div></td></tr>';
+    return;
+  }
+  const badge = st => {
+    const c = st === 'Received' ? 'var(--green)' : st === 'Issued' ? 'var(--gold)' : st === 'Cancelled' ? 'var(--red)' : 'var(--gray400)';
+    return `<span style="background:${c};color:#fff;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600">${poEsc(st || 'Draft')}</span>`;
+  };
+  tbody.innerHTML = list.map(o => {
+    const menuId = 'po-menu-' + o.id;
+    const edit = `<div style="padding:9px 14px;cursor:pointer;font-size:12px;color:var(--gray800);font-weight:600" onmouseover="this.style.background='var(--gray50)'" onmouseout="this.style.background='none'" onclick="toggleMenu('${menuId}');editPO('${o.id}')">✏ Edit</div>`;
+    return `<tr>
+      <td style="font-weight:600">${poEsc(o.number || '—')}</td>
+      <td style="font-size:12px">${poEsc(o.date || '—')}</td>
+      <td style="font-weight:600;color:var(--navy)">${poEsc(o.supplier || '—')}</td>
+      <td style="font-size:13px">${poEsc(o.project || '—')}</td>
+      <td style="font-size:12px">${(o.items || []).length}</td>
+      <td style="font-size:12px">${poEsc(o.deliveryDate || '—')}</td>
+      <td>${badge(o.status)}</td>
+      <td><div style="display:flex;gap:6px;align-items:center">
+        <button class="btn btn-outline" style="padding:5px 10px;font-size:12px" onclick="viewPO('${o.id}')">👁 View</button>
+        <button class="btn btn-blue" style="padding:5px 10px;font-size:12px" onclick="downloadSavedPOPDF('${o.id}')">⬇ PDF</button>
+        ${rowDeleteMenu(menuId, 'deletePO', o.id, poEsc(o.number || 'this purchase order'), edit)}
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── numbering: ADM/PO/<FY>/<n>, next n = highest existing for that FY + 1 ──
+function poPrefixFor(dateStr) {
+  const fy = fyOf(dateStr || new Date().toISOString().slice(0, 10)) || '';
+  const short = fy ? fy.slice(2) : '';           // "2025-26" -> "25-26"
+  return (settings.poPrefix || 'ADM/PO/') + (short ? short + '/' : '');
+}
+function nextPONumber(dateStr) {
+  const prefix = poPrefixFor(dateStr);
+  let max = 0;
+  purchaseOrders.forEach(o => {
+    if ((o.number || '').startsWith(prefix)) {
+      const n = parseInt((o.number || '').slice(prefix.length), 10);
+      if (!isNaN(n) && n > max) max = n;
+    }
+  });
+  return prefix + String(max + 1).padStart(2, '0');
+}
+function poAutoNumberIfNew() {
+  if (document.getElementById('po-edit-id').value) return;
+  document.getElementById('po-number').value = nextPONumber(document.getElementById('po-date').value);
+}
+
+function poFillDatalists() {
+  const sup = new Set();
+  purchases.forEach(p => p.supplier && sup.add(p.supplier));
+  purchaseOrders.forEach(o => o.supplier && sup.add(o.supplier));
+  document.getElementById('po-supplier-list').innerHTML = [...sup].sort().map(v => `<option value="${poEsc(v)}">`).join('');
+  document.getElementById('po-project-list').innerHTML = (projectsList || []).map(p => `<option value="${poEsc(p.name)}">`).join('');
+}
+
+function addPOItem(desc = '', qty = '', unit = 'Nos') {
+  const cont = document.getElementById('po-items-container');
+  const row = document.createElement('div');
+  row.className = 'po-item-row';
+  row.style.cssText = 'display:grid;grid-template-columns:40px 1fr 90px 110px 40px;gap:8px;margin-bottom:8px;align-items:center';
+  row.innerHTML = `<div class="po-item-num" style="font-weight:700;color:var(--gray600)"></div>
+    <input type="text" placeholder="Item description / specification" />
+    <input type="number" placeholder="Qty" min="0" step="any" />
+    <input type="text" placeholder="Nos / Mtr / Kg" />
+    <button class="del-btn" onclick="this.parentElement.remove();renumberPOItems()">✕</button>`;
+  const inputs = row.querySelectorAll('input');
+  inputs[0].value = desc; inputs[1].value = qty; inputs[2].value = unit;
+  cont.appendChild(row);
+  renumberPOItems();
+}
+function renumberPOItems() {
+  document.querySelectorAll('#po-items-container .po-item-num').forEach((n, i) => n.textContent = i + 1);
+}
+
+function resetPOForm() {
+  document.getElementById('po-edit-id').value = '';
+  ['po-number', 'po-supplier', 'po-contact', 'po-address', 'po-project', 'po-delivery', 'po-delivery-address', 'po-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('po-date').valueAsDate = new Date();
+  document.getElementById('po-status').value = 'Draft';
+  document.getElementById('po-items-container').innerHTML = '';
+}
+
+function newPO() {
+  resetPOForm();
+  document.getElementById('po-form-title').textContent = 'New Purchase Order';
+  poFillDatalists();
+  addPOItem();
+  poAutoNumberIfNew();
+  showPage('poForm');
+}
+
+function editPO(id) {
+  const o = purchaseOrders.find(x => x.id === id);
+  if (!o) return;
+  resetPOForm();
+  poFillDatalists();
+  document.getElementById('po-form-title').textContent = 'Edit Purchase Order';
+  document.getElementById('po-edit-id').value = id;
+  document.getElementById('po-number').value = o.number || '';
+  document.getElementById('po-date').value = o.date || '';
+  document.getElementById('po-supplier').value = o.supplier || '';
+  document.getElementById('po-contact').value = o.contact || '';
+  document.getElementById('po-address').value = o.address || '';
+  document.getElementById('po-project').value = o.project || '';
+  document.getElementById('po-delivery').value = o.deliveryDate || '';
+  document.getElementById('po-delivery-address').value = o.deliveryAddress || '';
+  document.getElementById('po-notes').value = o.notes || '';
+  document.getElementById('po-status').value = o.status || 'Draft';
+  (o.items && o.items.length ? o.items : [{}]).forEach(it => addPOItem(it.desc || '', it.qty ?? '', it.unit || ''));
+  showPage('poForm');
+}
+
+function collectPOForm() {
+  const items = [...document.querySelectorAll('#po-items-container .po-item-row')].map(r => {
+    const i = r.querySelectorAll('input');
+    return { desc: i[0].value.trim(), qty: i[1].value === '' ? '' : parseFloat(i[1].value), unit: i[2].value.trim() };
+  }).filter(it => it.desc);
+  return {
+    number: document.getElementById('po-number').value.trim(),
+    date: document.getElementById('po-date').value,
+    supplier: document.getElementById('po-supplier').value.trim(),
+    contact: document.getElementById('po-contact').value.trim(),
+    address: document.getElementById('po-address').value.trim(),
+    project: document.getElementById('po-project').value.trim(),
+    deliveryDate: document.getElementById('po-delivery').value,
+    deliveryAddress: document.getElementById('po-delivery-address').value.trim(),
+    notes: document.getElementById('po-notes').value.trim(),
+    status: document.getElementById('po-status').value,
+    items
+  };
+}
+
+function savePO(status) {
+  const doc = collectPOForm();
+  if (!doc.supplier) { toast('Please enter supplier name', 'error'); return; }
+  if (!doc.date) { toast('Please select PO date', 'error'); return; }
+  if (!doc.items.length) { toast('Add at least one item', 'error'); return; }
+  if (!doc.number) doc.number = nextPONumber(doc.date);
+  const editId = document.getElementById('po-edit-id').value;
+  // "Save & Issue" moves a Draft to Issued (Received / Cancelled are kept); "Save as Draft" keeps the chosen status
+  if (status === 'Issued' && doc.status === 'Draft') doc.status = 'Issued';
+  const ts = firebase.firestore.FieldValue.serverTimestamp();
+  const op = editId
+    ? db.collection(PO_COL).doc(editId).set({ ...doc, updatedAt: ts }, { merge: true })
+    : db.collection(PO_COL).add({ ...doc, createdAt: ts });
+  op.then(() => { toast(status === 'Issued' ? 'Purchase order saved ✓' : 'Draft saved ✓', 'success'); showPage('purchaseOrders'); })
+    .catch(e => toast('Save failed: ' + e.message, 'error'));
+}
+
+function deletePO(id) {
+  db.collection(PO_COL).doc(id).delete().then(() => toast('Purchase order deleted', 'error')).catch(e => toast('Delete failed: ' + e.message, 'error'));
+}
+
+function generatePOHTML(doc) {
+  const s = settings;
+  const dateStr = d => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+  const PRIMARY = '#1A3D63';
+  const showUnit = it => (it.qty === '' || it.qty == null) ? '—' : Number(it.qty).toLocaleString('en-IN', { maximumFractionDigits: 3 });
+  const rows = (doc.items || []).map((it, i) => `<tr>
+      <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;font-size:12px">${i + 1}</td>
+      <td style="border:1px solid #cbd5e1;padding:7px 10px;font-size:12px">${poEsc(it.desc)}</td>
+      <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;font-size:12px">${showUnit(it)}</td>
+      <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;font-size:12px">${poEsc(it.unit || '—')}</td></tr>`).join('');
+  const logo = s.logoDataUrl ? `<img src="${s.logoDataUrl}" style="height:44px;max-width:180px;object-fit:contain" />` : '';
+  return `<div style="width:794px;min-height:1000px;box-sizing:border-box;padding:40px 46px;background:#fff;color:#1e293b;font-family:'DM Sans',Arial,sans-serif;position:relative">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid ${PRIMARY};padding-bottom:14px">
+      <div>${logo}<div style="font-size:16px;font-weight:800;color:${PRIMARY};margin-top:4px">${poEsc(s.company || 'AIRDOOR')}</div>
+        <div style="font-size:10px;color:#475569;max-width:360px;line-height:1.5;margin-top:2px">${poEsc(s.address || '')}</div>
+        <div style="font-size:10px;color:#475569">${poEsc([s.phone, s.email].filter(Boolean).join(' | '))}</div></div>
+      <div style="text-align:right"><div style="font-size:24px;font-weight:800;color:${PRIMARY};letter-spacing:1px">PURCHASE ORDER</div>
+        <div style="font-size:12px;margin-top:8px"><b>PO No.:</b> ${poEsc(doc.number || '—')}</div>
+        <div style="font-size:12px;margin-top:2px"><b>Date:</b> ${dateStr(doc.date)}</div></div>
+    </div>
+    <div style="display:flex;gap:18px;margin-top:18px">
+      <div style="flex:1;border:1px solid #cbd5e1;border-radius:6px;padding:10px 12px">
+        <div style="font-size:10px;font-weight:700;color:#64748b;letter-spacing:.5px">ORDER TO (SUPPLIER)</div>
+        <div style="font-size:13px;font-weight:700;margin-top:4px">${poEsc(doc.supplier || '—')}</div>
+        ${doc.address ? `<div style="font-size:11px;color:#475569;margin-top:2px">${poEsc(doc.address)}</div>` : ''}
+        ${doc.contact ? `<div style="font-size:11px;color:#475569;margin-top:2px">${poEsc(doc.contact)}</div>` : ''}
+      </div>
+      <div style="flex:1;border:1px solid #cbd5e1;border-radius:6px;padding:10px 12px">
+        <div style="font-size:10px;font-weight:700;color:#64748b;letter-spacing:.5px">PROJECT / DELIVERY SITE</div>
+        <div style="font-size:13px;font-weight:700;margin-top:4px">${poEsc(doc.project || '—')}</div>
+        ${doc.deliveryAddress ? `<div style="font-size:11px;color:#475569;margin-top:2px">${poEsc(doc.deliveryAddress)}</div>` : ''}
+        <div style="font-size:11px;margin-top:6px"><b>Delivery required by:</b> ${dateStr(doc.deliveryDate)}</div>
+      </div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;margin-top:20px">
+      <thead><tr style="background:${PRIMARY};color:#fff">
+        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;width:44px">Sl.</th>
+        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;text-align:left">Item Description</th>
+        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;width:90px">Qty</th>
+        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;width:90px">Unit</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    ${doc.notes ? `<div style="margin-top:20px"><div style="font-size:11px;font-weight:700;color:${PRIMARY}">Terms / Notes</div><div style="font-size:11px;color:#334155;white-space:pre-wrap;margin-top:4px;line-height:1.5">${poEsc(doc.notes)}</div></div>` : ''}
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:70px">
+      <div style="font-size:10px;color:#64748b;max-width:380px;line-height:1.5;border:1px dashed #94a3b8;padding:8px 10px;border-radius:4px">
+        This is a Purchase Order only. It is not an invoice or a tax document and is not a request for payment. Please quote the PO number on your delivery challan and invoice.</div>
+      <div style="text-align:center"><div style="width:190px;border-top:1px solid #1e293b;padding-top:5px;font-size:11px;font-weight:600">Authorised Signatory</div>
+        <div style="font-size:10px;color:#64748b">for ${poEsc(s.company || 'AIRDOOR')}</div></div>
+    </div>
+  </div>`;
+}
+
+function previewPO() {
+  poPreviewDoc = collectPOForm();
+  poPreviewFromList = false;
+  document.getElementById('po-preview').innerHTML = generatePOHTML(poPreviewDoc);
+  document.getElementById('po-preview-back').onclick = () => showPage('poForm');
+  document.getElementById('po-preview-back').textContent = '← Edit';
+  showPage('poPreview');
+}
+function viewPO(id) {
+  const o = purchaseOrders.find(x => x.id === id);
+  if (!o) return;
+  poPreviewDoc = o;
+  poPreviewFromList = true;
+  document.getElementById('po-preview').innerHTML = generatePOHTML(o);
+  document.getElementById('po-preview-back').onclick = () => showPage('purchaseOrders');
+  document.getElementById('po-preview-back').textContent = '← Back';
+  showPage('poPreview');
+}
+
+async function _renderAndDownloadPO(doc) {
+  let tempDiv = document.getElementById('_po_pdf_temp');
+  if (!tempDiv) {
+    tempDiv = document.createElement('div');
+    tempDiv.id = '_po_pdf_temp';
+    tempDiv.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:white;z-index:-1';
+    document.body.appendChild(tempDiv);
+  }
+  tempDiv.innerHTML = generatePOHTML(doc);
+  if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  toast('Generating PDF…');
+  // reuses the Payment Advice renderer (one page when it fits, row-safe page breaks otherwise)
+  await renderPAToPDF(tempDiv.firstElementChild, ('Purchase Order - ' + (doc.number || 'draft')).replace(/[\/\\]/g, '-'));
+  toast('PDF downloaded! ✓', 'success');
+}
+function downloadPOPDF() { if (poPreviewDoc) _renderAndDownloadPO(poPreviewDoc); }
+function downloadSavedPOPDF(id) { const o = purchaseOrders.find(x => x.id === id); if (o) _renderAndDownloadPO(o); }
 
 function previewSavedPA(id) {
   const doc = paymentAdvices.find(d => d.id === id);
