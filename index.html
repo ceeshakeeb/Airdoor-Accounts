@@ -897,7 +897,7 @@
         <div class="form-group" style="margin:0"><label style="font-size:11px">FY</label><select id="dash-filter-fy" onchange="updateDashboard()" style="font-size:13px;padding:6px 10px;min-width:110px"><option value="">All Years</option></select></div>
         <div class="form-group" style="margin:0"><label style="font-size:11px">From</label><input type="date" id="dash-filter-from" onchange="updateDashboard()" style="font-size:13px;padding:6px 10px" /></div>
         <div class="form-group" style="margin:0"><label style="font-size:11px">To</label><input type="date" id="dash-filter-to" onchange="updateDashboard()" style="font-size:13px;padding:6px 10px" /></div>
-        <button class="btn btn-outline" style="padding:6px 14px;font-size:12px" onclick="document.getElementById('dash-filter-customer').value='';document.getElementById('dash-filter-fy').value='';document.getElementById('dash-filter-from').value='';document.getElementById('dash-filter-to').value='';updateDashboard()">Clear</button>
+        <button class="btn btn-outline" style="padding:6px 14px;font-size:12px" onclick="document.getElementById('dash-filter-customer').value='';document.getElementById('dash-filter-fy').value=currentFY();document.getElementById('dash-filter-from').value='';document.getElementById('dash-filter-to').value='';updateDashboard()">Clear</button>
       </div>
       <div class="stat-grid">
         <div class="stat-card blue" data-icon="🧾" onclick="showPage('list');filterDocs('Tax Invoice')" style="cursor:pointer"><span class="stat-nav-arrow">↗</span>
@@ -1196,9 +1196,10 @@
           <input type="text" id="search-box" placeholder="🔍 Search by name, number..." oninput="renderList()" style="width:200px" />
           <select id="list-filter-customer" onchange="renderList()" style="font-size:13px;padding:8px 12px;min-width:160px"><option value="">All Customers</option></select>
           <select id="list-filter-project" onchange="renderList()" style="font-size:13px;padding:8px 12px;min-width:160px"><option value="">All Projects</option></select>
+          <select id="list-sort" onchange="renderList()" title="Sort documents" style="font-size:13px;padding:8px 12px;min-width:170px"><option value="date-desc">Sort: Date (Newest)</option><option value="date-asc">Sort: Date (Oldest)</option><option value="num-desc">Sort: Doc No. (High → Low)</option><option value="num-asc">Sort: Doc No. (Low → High)</option></select>
           <select id="list-filter-fy" onchange="renderList()" style="font-size:13px;padding:8px 12px;min-width:130px"><option value="">All Years</option></select>
           <select id="list-filter-mon" onchange="renderList()" style="font-size:13px;padding:8px 12px;min-width:130px"><option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
-          <button class="btn btn-outline" onclick="document.getElementById('search-box').value='';document.getElementById('list-filter-customer').value='';document.getElementById('list-filter-project').value='';document.getElementById('list-filter-fy').value='';document.getElementById('list-filter-mon').value='';renderList()">Clear</button>
+          <button class="btn btn-outline" onclick="document.getElementById('search-box').value='';document.getElementById('list-filter-customer').value='';document.getElementById('list-filter-project').value='';document.getElementById('list-filter-fy').value=currentFY();document.getElementById('list-filter-mon').value='';renderList()">Clear</button>
           <button class="btn btn-gold" onclick="startNewDocument()">＋ New Document</button>
         </div>
       </div>
@@ -1742,7 +1743,7 @@
         <select id="pay-filter-customer" onchange="renderPayments()" style="font-size:13px;padding:8px 12px;min-width:180px"><option value="">All Customers</option></select>
         <select id="pay-filter-mon" onchange="renderPayments()" style="font-size:13px;padding:8px 12px;min-width:130px"><option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
         <select id="pay-filter-yr" onchange="renderPayments()" style="font-size:13px;padding:8px 12px;min-width:110px"><option value="">All Years</option></select>
-        <button class="btn btn-outline" onclick="['pay-filter-customer','pay-filter-mon','pay-filter-yr'].forEach(i=>document.getElementById(i).value='');renderPayments()">Clear</button>
+        <button class="btn btn-outline" onclick="['pay-filter-customer','pay-filter-mon'].forEach(i=>document.getElementById(i).value='');document.getElementById('pay-filter-yr').value=currentFY();renderPayments()">Clear</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -2009,7 +2010,7 @@
         <select id="po-filter-status" onchange="renderPurchaseOrders()" style="font-size:13px;padding:8px 12px"><option value="">All Status</option><option>Draft</option><option>Issued</option><option>Received</option><option>Cancelled</option></select>
         <select id="po-filter-mon" onchange="renderPurchaseOrders()" style="font-size:13px;padding:8px 12px;min-width:130px"><option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
         <select id="po-filter-yr" onchange="renderPurchaseOrders()" style="font-size:13px;padding:8px 12px;min-width:110px"><option value="">All Years</option></select>
-        <button class="btn btn-outline" onclick="['po-filter-supplier','po-filter-proj','po-filter-status','po-filter-mon','po-filter-yr'].forEach(i=>document.getElementById(i).value='');renderPurchaseOrders()">Clear</button>
+        <button class="btn btn-outline" onclick="['po-filter-supplier','po-filter-proj','po-filter-status','po-filter-mon'].forEach(i=>document.getElementById(i).value='');document.getElementById('po-filter-yr').value=currentFY();renderPurchaseOrders()">Clear</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -3251,7 +3252,27 @@ function autoNumber() {
   else if (currentDocType === 'Invoice') { prefix = settings.invoicePrefix || 'ADM/INV/25-26/'; num = settings.invoiceNext || 1; }
   else if (currentDocType === 'Proforma Invoice') { prefix = settings.proPrefix; num = settings.proNext; }
   else { prefix = settings.quotPrefix; num = settings.quotNext; }
+  num = _nextFreeNumber(prefix, num);
   document.getElementById('doc-number').value = prefix + num;
+}
+
+// ── Duplicate document-number protection ──
+function _normNum(n) { return (n == null ? '' : String(n)).trim().toLowerCase(); }
+function findDuplicateDoc(number, excludeId) {
+  const n = _normNum(number);
+  if (!n) return null;
+  return documents.find(d => d.id !== excludeId && _normNum(d.number) === n) || null;
+}
+// next counter value whose full number isn't already used by any document (draft or final)
+function _nextFreeNumber(prefix, start) {
+  let n = start || 1;
+  while (findDuplicateDoc(prefix + n)) n++;
+  return n;
+}
+function _warnDuplicateNumber(number, dup) {
+  const el = document.getElementById('doc-number');
+  if (el) { el.style.borderColor = 'var(--red)'; el.focus(); el.oninput = () => { el.style.borderColor = ''; }; }
+  alert(`⚠ DUPLICATE DOCUMENT NUMBER\n\n"${number}" is already used by ${dup.type} — ${dup.clientName || 'no client'} (${dup.date || 'no date'}, ${dup.status === 'draft' ? 'draft' : 'final'}).\n\nChange the number, or click 🔄 Auto to get the next free number.`);
 }
 
 function addItem(desc = '', hsn = '', qty = '', unit = 'Lot', rate = '', amt = '') {
@@ -3551,33 +3572,29 @@ function _persistDoc(doc, status, successMsg) {
     delete doc.id;
     doc.createdAt = firebase.firestore.FieldValue.serverTimestamp();
 
-    if (status === 'final') {
-      // Number is allocated INSIDE the transaction from a fresh Firestore read —
-      // never from the locally cached `settings` object — so it can't repeat or
-      // collide even if the settings listener hasn't caught up yet, or two
-      // documents of the same type are generated back-to-back.
-      const newDocRef = db.collection(DOCS_COLLECTION).doc();
-      const field = doc.type === 'Tax Invoice' ? 'taxNext'
-        : doc.type === 'Invoice' ? 'invoiceNext'
-        : doc.type === 'Proforma Invoice' ? 'proNext'
-        : 'quotNext';
-      const prefix = doc.type === 'Tax Invoice' ? settings.taxPrefix
-        : doc.type === 'Invoice' ? (settings.invoicePrefix || 'ADM/INV/25-26/')
-        : doc.type === 'Proforma Invoice' ? settings.proPrefix
-        : settings.quotPrefix;
+    // Every NEW document (draft or final) claims its number inside a transaction that reads the
+    // counter fresh from Firestore — so a saved draft RESERVES its number and the next new
+    // document always gets the next consecutive one. Numbers already used by any existing
+    // document are skipped, so a duplicate can never be allocated.
+    const newDocRef = db.collection(DOCS_COLLECTION).doc();
+    const field = doc.type === 'Tax Invoice' ? 'taxNext'
+      : doc.type === 'Invoice' ? 'invoiceNext'
+      : doc.type === 'Proforma Invoice' ? 'proNext'
+      : 'quotNext';
+    const prefix = doc.type === 'Tax Invoice' ? settings.taxPrefix
+      : doc.type === 'Invoice' ? (settings.invoicePrefix || 'ADM/INV/25-26/')
+      : doc.type === 'Proforma Invoice' ? settings.proPrefix
+      : settings.quotPrefix;
 
-      return db.runTransaction(tx => {
-        return tx.get(SETTINGS_REF).then(snap => {
-          const freshNext = (snap.exists && snap.data()[field]) || 1;
-          doc.number = prefix + freshNext;
-          tx.set(newDocRef, doc);
-          tx.set(SETTINGS_REF, { [field]: freshNext + 1 }, { merge: true });
-        });
-      }).then(() => { toast(successMsg, 'success'); showPage('list'); filterDocs('all'); return newDocRef.id; });
-    }
-
-    return db.collection(DOCS_COLLECTION).add(doc)
-      .then(ref => { toast(successMsg, 'success'); showPage('list'); filterDocs('all'); return ref.id; });
+    return db.runTransaction(tx => {
+      return tx.get(SETTINGS_REF).then(snap => {
+        let n = (snap.exists && snap.data()[field]) || 1;
+        n = _nextFreeNumber(prefix, n);
+        doc.number = prefix + n;
+        tx.set(newDocRef, doc);
+        tx.set(SETTINGS_REF, { [field]: n + 1 }, { merge: true });
+      });
+    }).then(() => { toast(successMsg, 'success'); showPage('list'); filterDocs('all'); return newDocRef.id; });
   }
 }
 
@@ -3587,6 +3604,8 @@ let pendingAmcQtr = null; // { amcId, qtrLabel }
 function saveDraft() {
   const doc = collectFormData();
   if (!doc.clientName) { toast('Please enter client name', 'error'); return; }
+  const dupDraft = findDuplicateDoc(doc.number, editingDocId);
+  if (dupDraft) { _warnDuplicateNumber(doc.number, dupDraft); return; }
   _persistDoc(doc, 'draft', 'Draft saved! You can edit it later. ✓').then(() => { pendingServiceReport = null; currentServiceReportOnLoad = null; }).catch(err => toast('Save failed: ' + err.message, 'error'));
 }
 
@@ -3609,6 +3628,8 @@ function generateDoc() {
   const doc = collectFormData();
   if (!doc.clientName) { toast('Please enter client name', 'error'); return; }
   if (!doc.number) { autoNumber(); doc.number = document.getElementById('doc-number').value; }
+  const dupDoc = findDuplicateDoc(doc.number, editingDocId);
+  if (dupDoc) { _warnDuplicateNumber(doc.number, dupDoc); return; }
   if (doc.items.length === 0) { toast('Add at least one line item', 'error'); return; }
   if (doc.type !== 'Quotation') {
     openSignaturePicker(doc);
@@ -3740,10 +3761,18 @@ function updateDashboard() {
   }
 
   const fySelEl = document.getElementById('dash-filter-fy');
-  if (fySelEl && fySelEl.options.length <= 1) {
+  if (fySelEl) {
     const fySet = new Set(documents.map(d => fyOf(d.date)).filter(Boolean));
+    fySet.add(currentFY());
     const fyList = [...fySet].sort().reverse();
-    fySelEl.innerHTML = '<option value="">All Years</option>' + fyList.map(fy => `<option value="${fy}">FY ${fy}</option>`).join('');
+    const sig = fyList.join(',');
+    if (fySelEl.dataset.fyList !== sig) {
+      const keep = fySelEl.dataset.fyInit ? fySelEl.value : currentFY(); // default = current FY
+      fySelEl.innerHTML = '<option value="">All Years</option>' + fyList.map(fy => `<option value="${fy}">FY ${fy}</option>`).join('');
+      fySelEl.value = keep;
+      fySelEl.dataset.fyList = sig;
+      fySelEl.dataset.fyInit = '1';
+    }
   }
 
   const custF = document.getElementById('dash-filter-customer')?.value || '';
@@ -3988,11 +4017,14 @@ function populateListFilters() {
   }
   const fySel = document.getElementById('list-filter-fy');
   if (fySel) {
+    const first = !fySel.dataset.fyInit;
     const cur = fySel.value;
     const fySet = new Set(documents.map(d => fyOf(d.date)).filter(Boolean));
+    fySet.add(currentFY());
     const fyList = [...fySet].sort().reverse();
     fySel.innerHTML = '<option value="">All Years</option>' + fyList.map(fy => `<option value="${fy}">FY ${fy}</option>`).join('');
-    fySel.value = cur;
+    fySel.value = first ? currentFY() : cur; // default = current financial year
+    fySel.dataset.fyInit = '1';
   }
 }
 
@@ -4009,6 +4041,14 @@ function renderList() {
   if (fyF) filtered = filtered.filter(d => fyOf(d.date) === fyF);
   if (monF) filtered = filtered.filter(d => (d.date || '').slice(5, 7) === monF);
   if (q) filtered = filtered.filter(d => (d.clientName||'').toLowerCase().includes(q) || (d.number||'').toLowerCase().includes(q) || (d.worksite||'').toLowerCase().includes(q));
+  const sortF = document.getElementById('list-sort')?.value || 'date-desc';
+  const numCmp = (a, b) => (a.number || '').localeCompare(b.number || '', undefined, { numeric: true, sensitivity: 'base' });
+  const dateCmp = (a, b) => (a.date || '').localeCompare(b.date || '');
+  filtered = [...filtered].sort((a, b) =>
+    sortF === 'date-asc' ? (dateCmp(a, b) || numCmp(a, b))
+    : sortF === 'num-asc' ? numCmp(a, b)
+    : sortF === 'num-desc' ? numCmp(b, a)
+    : (dateCmp(b, a) || numCmp(b, a)));
   const tbody = document.getElementById('list-tbody');
   if (filtered.length === 0) {
     tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📂</div><h3>No documents found</h3><p>Try a different filter or create a new document</p></div></td></tr>';
@@ -7045,19 +7085,29 @@ async function downloadPAPDF() {
 // ═══════════════════════════════════════════════════════
 // SHARED MONTH / YEAR FILTER HELPERS
 // ═══════════════════════════════════════════════════════
+// Current Indian financial year (Apr–Mar), e.g. "2026-27"
+function currentFY() {
+  const d = new Date(), y = d.getFullYear();
+  const start = d.getMonth() >= 3 ? y : y - 1;
+  return `${start}-${String((start + 1) % 100).padStart(2, '0')}`;
+}
+// Year dropdown = financial years. Defaults to the CURRENT FY the first time; "All Years" and
+// previous FYs stay selectable.
 function fillYearFilter(selId, dates) {
   const sel = document.getElementById(selId);
   if (!sel) return;
+  const first = !sel.dataset.fyInit;
   const cur = sel.value;
-  const years = new Set((dates || []).map(d => (d || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y)));
-  years.add(String(new Date().getFullYear()));
-  sel.innerHTML = '<option value="">All Years</option>' + [...years].sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
-  sel.value = cur;
+  const fys = new Set((dates || []).map(d => fyOf(d)).filter(Boolean));
+  fys.add(currentFY());
+  sel.innerHTML = '<option value="">All Years</option>' + [...fys].sort().reverse().map(f => `<option value="${f}">FY ${f}</option>`).join('');
+  sel.value = first ? currentFY() : cur;
+  sel.dataset.fyInit = '1';
 }
 function matchMonthYear(dateStr, mon, yr) {
   const d = dateStr || '';
   if (mon && d.slice(5, 7) !== mon) return false;
-  if (yr && d.slice(0, 4) !== yr) return false;
+  if (yr && fyOf(d) !== yr) return false;
   return true;
 }
 
