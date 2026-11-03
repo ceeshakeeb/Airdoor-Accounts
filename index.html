@@ -790,6 +790,25 @@
   }
   .mini-modal h3 { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--navy); margin-bottom: 20px; }
 </style>
+<style id="dc-style">
+.dc-item-head,.dc-item-row{display:grid;grid-template-columns:36px minmax(0,2fr) 90px 90px minmax(0,1.2fr) 40px;gap:8px;align-items:center}
+.dc-item-head{font-size:11px;font-weight:700;color:var(--gray600);margin-bottom:6px}
+.dc-item-row{margin-bottom:8px}
+.dc-item-row .dc-num{font-weight:700;color:var(--gray600)}
+.dc-sig-wrap{display:flex;gap:18px;flex-wrap:wrap}
+.dc-sig-box{flex:1;min-width:280px;border:1px solid var(--gray200);border-radius:10px;padding:14px}
+.dc-sig-canvas{width:100%;height:160px;display:block;background:#fff;border:2px dashed var(--gray300);border-radius:8px;touch-action:none;cursor:crosshair}
+@media (max-width:700px){
+  .dc-item-head{display:none}
+  .dc-item-row{grid-template-columns:30px 1fr 1fr 36px;padding:10px;border:1px solid var(--gray200);border-radius:8px}
+  .dc-item-row .dc-num{grid-column:1;grid-row:1}
+  .dc-item-row .dc-desc{grid-column:2 / 5;grid-row:1}
+  .dc-item-row .dc-qty{grid-column:2;grid-row:2}
+  .dc-item-row .dc-unit{grid-column:3;grid-row:2}
+  .dc-item-row .dc-del{grid-column:4;grid-row:2}
+  .dc-item-row .dc-rem{grid-column:2 / 5;grid-row:3}
+}
+</style>
 </head>
 <body>
 
@@ -871,6 +890,7 @@
     <div class="nav-item" data-page="projects" onclick="showPage('projects')"><span class="icon">🏗️</span> Projects / Jobs</div>
     <div class="nav-item" data-page="purchases" onclick="showPage('purchases')"><span class="icon">📦</span> Purchases</div>
     <div class="nav-item" data-page="purchaseOrders" onclick="showPage('purchaseOrders')"><span class="icon">🛒</span> Purchase Orders <span class="badge" id="badge-po">0</span></div>
+    <div class="nav-item" data-page="deliveryChallans" onclick="showPage('deliveryChallans')"><span class="icon">🚚</span> Delivery Challans <span class="badge" id="badge-dc">0</span></div>
     <div class="nav-item" data-page="expenses" onclick="showPage('expenses')"><span class="icon">💸</span> Expenses</div>
     <div class="nav-item" data-page="salary" onclick="showPage('salary')"><span class="icon">💼</span> Salary / Labour</div>
     <div class="nav-item" data-page="deposits" onclick="showPage('deposits')"><span class="icon">🔐</span> Security Deposits</div>
@@ -1046,7 +1066,7 @@
             <input type="text" id="doc-number" placeholder="Auto-generated" />
           </div>
           <div style="margin-top:20px">
-            <button class="btn btn-outline" onclick="autoNumber()" style="height:42px">🔄 Auto</button>
+            <button class="btn btn-outline" onclick="autoNumber(true)" style="height:42px">🔄 Auto</button>
           </div>
           <div class="form-group" style="flex:1">
             <label>Date</label>
@@ -2072,6 +2092,109 @@
       </div>
     </div>
 
+    <!-- DELIVERY CHALLANS : LIST -->
+    <div class="page" id="page-deliveryChallans">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Delivery Challans</div>
+          <div style="color:var(--gray600);font-size:13px;margin-top:4px">Record of items delivered at site, signed by the customer and the Airdoor site engineer (not an invoice)</div>
+        </div>
+        <button class="btn btn-gold" onclick="newDC()">＋ New Delivery Challan</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:16px 0 24px">
+        <div class="stat-card blue" data-icon="🚚"><div class="stat-label">Total Challans</div><div class="stat-value" id="dc-stat-count">0</div><div class="stat-sub">Based on current filter</div></div>
+        <div class="stat-card green" data-icon="✅"><div class="stat-label">Delivered (Signed)</div><div class="stat-value" id="dc-stat-delivered">0</div><div class="stat-sub">Customer &amp; engineer signed</div></div>
+        <div class="stat-card gold" data-icon="✍️"><div class="stat-label">Pending Signature</div><div class="stat-value" id="dc-stat-pending">0</div><div class="stat-sub">Needs signing at site</div></div>
+        <div class="stat-card red" data-icon="📦"><div class="stat-label">Item Lines Delivered</div><div class="stat-value" id="dc-stat-items">0</div><div class="stat-sub">On signed challans</div></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap">
+        <input type="text" id="dc-filter-q" placeholder="🔍 Search DC no. / job / customer…" oninput="renderDeliveryChallans()" style="font-size:13px;padding:8px 12px;min-width:220px" />
+        <select id="dc-filter-proj" onchange="renderDeliveryChallans()" style="font-size:13px;padding:8px 12px;min-width:160px"><option value="">All Jobs</option></select>
+        <select id="dc-filter-status" onchange="renderDeliveryChallans()" style="font-size:13px;padding:8px 12px"><option value="">All Status</option><option value="Delivered">Delivered</option><option value="Pending Signature">Pending Signature</option></select>
+        <select id="dc-filter-mon" onchange="renderDeliveryChallans()" style="font-size:13px;padding:8px 12px;min-width:130px"><option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
+        <select id="dc-filter-yr" onchange="renderDeliveryChallans()" style="font-size:13px;padding:8px 12px;min-width:110px"><option value="">All Years</option></select>
+        <button class="btn btn-outline" onclick="['dc-filter-q','dc-filter-proj','dc-filter-status','dc-filter-mon'].forEach(i=>document.getElementById(i).value='');document.getElementById('dc-filter-yr').value=currentFY();renderDeliveryChallans()">Clear</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>DC No.</th><th>Date</th><th>Job No.</th><th>Job Name</th><th>Customer</th><th>Items</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="dc-tbody"><tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🚚</div><h3>No delivery challans yet</h3><p>Click "New Delivery Challan" to create one</p></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DELIVERY CHALLANS : FORM -->
+    <div class="page" id="page-dcForm">
+      <div class="section-header">
+        <div class="section-title" id="dc-form-title">New Delivery Challan</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-outline" onclick="showPage('deliveryChallans')">← Back</button>
+          <button class="btn btn-blue" onclick="previewDC()">👁 Preview</button>
+          <button class="btn btn-gold" onclick="saveDC()">💾 Save</button>
+        </div>
+      </div>
+      <input type="hidden" id="dc-edit-id" />
+      <div class="form-card">
+        <div class="form-title"><span>🚚</span> Delivery Details</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Delivery Challan No. *</label><input type="text" id="dc-number" /></div>
+          <div class="form-group"><label>Date *</label><input type="date" id="dc-date" onchange="dcAutoNumberIfNew()" /></div>
+          <div class="form-group full"><label>Pick Project / Job <span style="font-size:10px;color:var(--gray400);font-weight:400">(optional — fills job name, job no., customer &amp; site)</span></label><select id="dc-project-select" onchange="dcFillFromProject()"><option value="">— Select project —</option></select></div>
+          <div class="form-group"><label>Job Name *</label><input type="text" id="dc-job-name" placeholder="Project / job name" /></div>
+          <div class="form-group"><label>Job Number *</label><input type="text" id="dc-job-no" placeholder="e.g. ADM/J/25-26/12" /></div>
+          <div class="form-group"><label>Customer</label><input type="text" id="dc-customer" list="dc-customer-list" placeholder="Customer name" /><datalist id="dc-customer-list"></datalist></div>
+          <div class="form-group"><label>Vehicle No. <span style="font-size:10px;color:var(--gray400);font-weight:400">(optional)</span></label><input type="text" id="dc-vehicle" placeholder="e.g. KL 07 AB 1234" /></div>
+          <div class="form-group"><label>PO / Work Order Ref. <span style="font-size:10px;color:var(--gray400);font-weight:400">(optional)</span></label><input type="text" id="dc-ref" /></div>
+          <div class="form-group full"><label>Delivery Site Address</label><input type="text" id="dc-site-address" placeholder="Site where items are delivered" /></div>
+        </div>
+      </div>
+      <div class="form-card">
+        <div class="form-title"><span>📦</span> Items Delivered</div>
+        <div class="dc-item-head"><div>#</div><div>Item Description</div><div>Qty</div><div>Unit</div><div>Remarks</div><div></div></div>
+        <div id="dc-items-container"></div>
+        <button class="btn btn-outline" style="margin-top:10px" onclick="addDCItem()">＋ Add Item</button>
+      </div>
+      <div class="form-card" id="dc-sign-card">
+        <div class="form-title"><span>✍️</span> Receipt &amp; Signatures</div>
+        <div style="font-size:12px;color:var(--gray600);margin-bottom:12px">Sign with a finger or stylus on the boxes below. You can also save now and sign later at site using the <b>✍ Sign</b> button in the list.</div>
+        <div class="dc-sig-wrap">
+          <div class="dc-sig-box">
+            <div style="font-weight:700;color:var(--navy);margin-bottom:8px">Received By — Customer</div>
+            <div class="form-group"><label>Name of person receiving</label><input type="text" id="dc-cust-name" placeholder="Customer representative name" /></div>
+            <canvas id="dc-cust-pad" class="dc-sig-canvas"></canvas>
+            <div style="margin-top:8px"><button class="btn btn-outline" style="padding:5px 12px;font-size:12px" onclick="dcClearPad('dc-cust-pad')">🧹 Clear signature</button></div>
+          </div>
+          <div class="dc-sig-box">
+            <div style="font-weight:700;color:var(--navy);margin-bottom:8px">Delivered By — Airdoor Site Engineer</div>
+            <div class="form-group"><label>Site engineer name</label><input type="text" id="dc-eng-name" placeholder="Engineer name" /></div>
+            <canvas id="dc-eng-pad" class="dc-sig-canvas"></canvas>
+            <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button class="btn btn-outline" style="padding:5px 12px;font-size:12px" onclick="dcClearPad('dc-eng-pad')">🧹 Clear signature</button>
+              <span id="dc-saved-sigs"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-card">
+        <div class="form-title"><span>📝</span> Remarks</div>
+        <div class="form-group full"><textarea id="dc-notes" rows="3" placeholder="e.g. Material received in good condition. Balance quantity to follow."></textarea></div>
+      </div>
+    </div>
+
+    <!-- DELIVERY CHALLANS : PREVIEW -->
+    <div class="page" id="page-dcPreview">
+      <div class="section-header">
+        <div class="section-title">Delivery Challan Preview</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-outline" id="dc-preview-back" onclick="showPage('dcForm')">← Edit</button>
+          <button class="btn btn-blue" onclick="downloadDCPDF()">⬇ Download PDF</button>
+        </div>
+      </div>
+      <div class="table-wrap" style="padding:0;overflow:auto">
+        <div id="dc-preview"></div>
+      </div>
+    </div>
+
     <div class="page" id="page-invoiceHistory">
       <div class="section-header">
         <div>
@@ -2949,6 +3072,7 @@ function listenToData() {
   listenToSyncedSalary();
   listenToPaymentAdvices();
   listenToPurchaseOrders();
+  listenToDeliveryChallans();
 }
 
 let currentUser = null;
@@ -2956,8 +3080,8 @@ let currentRole = 'accountant'; // admin | accountant
 
 // Role permission map: which nav pages each role can see
 const ROLE_PAGES = {
-  admin: ['dashboard','new','list','invoiceHistory','customers','amc','projects','purchases','expenses','salary','payments','deposits','notes','reports','settings','paymentAdvice','paymentAdviceForm','paPreview','purchaseOrders','poForm','poPreview'],
-  accountant: ['dashboard','new','list','invoiceHistory','customers','amc','projects','purchases','expenses','salary','payments','deposits','notes','reports','paymentAdvice','paymentAdviceForm','paPreview','purchaseOrders','poForm','poPreview']
+  admin: ['dashboard','new','list','invoiceHistory','customers','amc','projects','purchases','expenses','salary','payments','deposits','notes','reports','settings','paymentAdvice','paymentAdviceForm','paPreview','purchaseOrders','poForm','poPreview','deliveryChallans','dcForm','dcPreview'],
+  accountant: ['dashboard','new','list','invoiceHistory','customers','amc','projects','purchases','expenses','salary','payments','deposits','notes','reports','paymentAdvice','paymentAdviceForm','paPreview','purchaseOrders','poForm','poPreview','deliveryChallans','dcForm','dcPreview']
 };
 
 function authSubmit() {
@@ -3200,6 +3324,7 @@ function showPage(name) {
   if (name === 'paymentAdvice') { renderPaymentAdvices(); }
   if (name === 'paymentAdviceForm') { populatePADropdowns(); }
   if (name === 'purchaseOrders') { renderPurchaseOrders(); }
+  if (name === 'deliveryChallans') { renderDeliveryChallans(); }
 }
 
 function selectType(type) {
@@ -3246,7 +3371,10 @@ function autofillFromProforma() {
   toast('Copied from Proforma ✓', 'success');
 }
 
-function autoNumber() {
+function autoNumber(force) {
+  // A document that is being EDITED keeps its number. Only the explicit 🔄 Auto button (force=true)
+  // may change it — nothing else is allowed to renumber it silently.
+  if (editingDocId && !force) return;
   let num, prefix;
   if (currentDocType === 'Tax Invoice') { prefix = settings.taxPrefix; num = settings.taxNext; }
   else if (currentDocType === 'Invoice') { prefix = settings.invoicePrefix || 'ADM/INV/25-26/'; num = settings.invoiceNext || 1; }
@@ -3565,6 +3693,8 @@ function _persistDoc(doc, status, successMsg) {
   if (editingDocId) {
     const id = editingDocId;
     delete doc.id;
+    const _prev = documents.find(d => d.id === id);
+    if (_prev && _prev.settings) doc.settings = _prev.settings; // keep the document's own saved company/bank/terms snapshot
     doc.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
     return db.collection(DOCS_COLLECTION).doc(id).set(doc, { merge: true })
       .then(() => { toast(successMsg, 'success'); editingDocId = null; showPage('list'); filterDocs('all'); return id; });
@@ -3627,7 +3757,7 @@ function _finalizeGenerate(doc, signatureUrl) {
 function generateDoc() {
   const doc = collectFormData();
   if (!doc.clientName) { toast('Please enter client name', 'error'); return; }
-  if (!doc.number) { autoNumber(); doc.number = document.getElementById('doc-number').value; }
+  if (!doc.number) { autoNumber(true); doc.number = document.getElementById('doc-number').value; }
   const dupDoc = findDuplicateDoc(doc.number, editingDocId);
   if (dupDoc) { _warnDuplicateNumber(doc.number, dupDoc); return; }
   if (doc.items.length === 0) { toast('Add at least one line item', 'error'); return; }
@@ -3681,6 +3811,7 @@ function editDraft(id) {
   if (!doc) return;
   editingDocId = id;
   currentDocType = doc.type;
+  _clearDocForm(); // no leftovers (project / customer / proforma / etc.) from the previously opened document
   document.getElementById('doc-number').value = doc.number || '';
   document.getElementById('doc-date').value = doc.date || '';
   document.getElementById('doc-job').value = doc.jobNo || '';
@@ -3697,6 +3828,13 @@ function editDraft(id) {
   document.getElementById('tax-type').value = doc.taxType || 'cgst_sgst';
   document.getElementById('discount-type').value = doc.discType || 'none';
   document.getElementById('discount-val').value = doc.discVal || 0;
+  // sync the dropdowns to THIS document (setting .value does not fire onchange, so nothing gets auto-filled)
+  const _proj = (projectsList || []).find(p => doc.jobNo && p.jobNo === doc.jobNo && p.name === doc.worksite)
+             || (projectsList || []).find(p => doc.jobNo && p.jobNo === doc.jobNo)
+             || (projectsList || []).find(p => doc.worksite && p.name === doc.worksite);
+  const _ps = document.getElementById('doc-project-select'); if (_ps) _ps.value = _proj ? _proj.id : '';
+  const _cust = (customers || []).find(c => c.name === doc.clientName);
+  const _cs = document.getElementById('customer-select'); if (_cs) _cs.value = _cust ? _cust.id : '';
 
   pendingServiceReport = null;
   removeServiceReport();
@@ -4385,8 +4523,8 @@ function resetForm() {
   editingDocId = null;
   removeServiceReport();
   currentServiceReportOnLoad = null;
-  ['doc-number','doc-date','doc-job','doc-po','client-name','client-gst','client-address','client-contact','doc-worksite','doc-terms','doc-payment-terms','doc-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-  document.getElementById('items-container').innerHTML = ''; document.getElementById('discount-val').value = '0';
+  _clearDocForm();
+  document.getElementById('items-container').innerHTML = '';
   calcTotals(); addItem();
   autoNumber();
 }
@@ -4394,14 +4532,19 @@ function resetForm() {
 // Called whenever the user opens a blank "New Document" form (nav item / + New Document buttons).
 // Fixes the bug where a stale doc number (and a leftover editingDocId) from the previous invoice
 // stuck around, so the next invoice reused the old number instead of auto-generating a fresh one.
+function _clearDocForm() {
+  ['doc-number','doc-date','doc-job','doc-po','client-name','client-gst','client-address','client-contact','doc-worksite','doc-terms','doc-payment-terms','doc-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  ['doc-project-select','customer-select','doc-against-proforma'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  document.getElementById('discount-val').value = '0';
+}
+
 function startNewDocument() {
   editingDocId = null;
   removeServiceReport();
   currentServiceReportOnLoad = null;
   pendingServiceReport = null;
-  ['doc-number','doc-date','doc-job','doc-po','client-name','client-gst','client-address','client-contact','doc-worksite','doc-terms','doc-payment-terms','doc-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  _clearDocForm();
   document.getElementById('items-container').innerHTML = '';
-  document.getElementById('discount-val').value = '0';
   addItem();
   calcTotals();
   selectType(currentDocType || 'Tax Invoice');
@@ -7408,6 +7551,414 @@ async function _renderAndDownloadPO(doc) {
 function downloadPOPDF() { if (poPreviewDoc) _renderAndDownloadPO(poPreviewDoc); }
 function downloadSavedPOPDF(id) { const o = purchaseOrders.find(x => x.id === id); if (o) _renderAndDownloadPO(o); }
 
+
+// ═══════════════════════════════════════════════════════
+// DELIVERY CHALLANS
+// ═══════════════════════════════════════════════════════
+const DC_COL = 'deliveryChallans';
+let deliveryChallans = [];
+let dcPreviewDoc = null;
+const dcPads = {}; // canvasId -> { canvas, ctx, drawing, data }
+
+function listenToDeliveryChallans() {
+  _firestoreUnsubs.push(db.collection(DC_COL).onSnapshot(snap => {
+    deliveryChallans = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.number || '').localeCompare(a.number || '', undefined, { numeric: true }));
+    const b = document.getElementById('badge-dc'); if (b) b.textContent = deliveryChallans.length;
+    if (document.getElementById('page-deliveryChallans')?.classList.contains('active')) renderDeliveryChallans();
+  }, err => console.error('Delivery challans listener error:', err)));
+}
+
+// Delivered = customer AND site engineer have both signed
+function dcStatus(d) { return (d.customerSign && d.engineerSign) ? 'Delivered' : 'Pending Signature'; }
+function dcMissing(d) {
+  const m = [];
+  if (!d.customerSign) m.push('customer');
+  if (!d.engineerSign) m.push('engineer');
+  return m;
+}
+
+function renderDeliveryChallans() {
+  const tbody = document.getElementById('dc-tbody');
+  if (!tbody) return;
+  const pSel = document.getElementById('dc-filter-proj');
+  if (pSel) {
+    const cur = pSel.value;
+    const names = [...new Set(deliveryChallans.map(o => o.jobName).filter(Boolean))].sort();
+    pSel.innerHTML = '<option value="">All Jobs</option>' + names.map(n => `<option value="${poEsc(n)}">${poEsc(n)}</option>`).join('');
+    pSel.value = cur;
+  }
+  fillYearFilter('dc-filter-yr', deliveryChallans.map(o => o.date));
+
+  const q = (document.getElementById('dc-filter-q')?.value || '').toLowerCase();
+  const projF = document.getElementById('dc-filter-proj')?.value || '';
+  const stF = document.getElementById('dc-filter-status')?.value || '';
+  const monF = document.getElementById('dc-filter-mon')?.value || '';
+  const yrF = document.getElementById('dc-filter-yr')?.value || '';
+  let list = deliveryChallans;
+  if (q) list = list.filter(o => [o.number, o.jobName, o.jobNo, o.customer].some(v => (v || '').toLowerCase().includes(q)));
+  if (projF) list = list.filter(o => o.jobName === projF);
+  if (stF) list = list.filter(o => dcStatus(o) === stF);
+  list = list.filter(o => matchMonthYear(o.date, monF, yrF));
+
+  const el = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  const delivered = list.filter(o => dcStatus(o) === 'Delivered');
+  el('dc-stat-count', list.length);
+  el('dc-stat-delivered', delivered.length);
+  el('dc-stat-pending', list.length - delivered.length);
+  el('dc-stat-items', delivered.reduce((n, o) => n + (o.items || []).length, 0));
+
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🚚</div><h3>No delivery challans found</h3></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(o => {
+    const st = dcStatus(o);
+    const miss = dcMissing(o);
+    const badge = st === 'Delivered'
+      ? `<span style="background:var(--green);color:#fff;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600">Delivered ✓</span>`
+      : `<span style="background:var(--gold);color:#fff;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600">Pending Signature</span><div style="font-size:10px;color:var(--gray600);margin-top:3px">Awaiting: ${miss.join(' &amp; ')}</div>`;
+    const menuId = 'dc-menu-' + o.id;
+    const edit = `<div style="padding:9px 14px;cursor:pointer;font-size:12px;color:var(--gray800);font-weight:600" onmouseover="this.style.background='var(--gray50)'" onmouseout="this.style.background='none'" onclick="toggleMenu('${menuId}');editDC('${o.id}')">✏ Edit</div>`;
+    const signBtn = st !== 'Delivered' ? `<button class="btn btn-gold" style="padding:5px 10px;font-size:12px" onclick="editDC('${o.id}', true)">✍ Sign</button>` : '';
+    return `<tr>
+      <td style="font-weight:600">${poEsc(o.number || '—')}</td>
+      <td style="font-size:12px">${poEsc(o.date || '—')}</td>
+      <td style="font-size:12px">${poEsc(o.jobNo || '—')}</td>
+      <td style="font-weight:600;color:var(--navy)">${poEsc(o.jobName || '—')}</td>
+      <td style="font-size:13px">${poEsc(o.customer || '—')}</td>
+      <td style="font-size:12px">${(o.items || []).length}</td>
+      <td>${badge}</td>
+      <td><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        ${signBtn}
+        <button class="btn btn-outline" style="padding:5px 10px;font-size:12px" onclick="viewDC('${o.id}')">👁 View</button>
+        <button class="btn btn-blue" style="padding:5px 10px;font-size:12px" onclick="downloadSavedDCPDF('${o.id}')">⬇ PDF</button>
+        ${rowDeleteMenu(menuId, 'deleteDC', o.id, poEsc(o.number || 'this delivery challan'), edit)}
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── numbering: ADM/DC/<FY>/<nn>, next = highest existing for that FY + 1 ──
+function dcPrefixFor(dateStr) {
+  const fy = fyOf(dateStr || new Date().toISOString().slice(0, 10)) || '';
+  const short = fy ? fy.slice(2) : '';
+  return (settings.dcPrefix || 'ADM/DC/') + (short ? short + '/' : '');
+}
+function nextDCNumber(dateStr) {
+  const prefix = dcPrefixFor(dateStr);
+  let max = 0;
+  deliveryChallans.forEach(o => {
+    if ((o.number || '').startsWith(prefix)) {
+      const n = parseInt((o.number || '').slice(prefix.length), 10);
+      if (!isNaN(n) && n > max) max = n;
+    }
+  });
+  return prefix + String(max + 1).padStart(2, '0');
+}
+function dcAutoNumberIfNew() {
+  if (document.getElementById('dc-edit-id').value) return;
+  document.getElementById('dc-number').value = nextDCNumber(document.getElementById('dc-date').value);
+}
+
+function dcFillLists() {
+  document.getElementById('dc-project-select').innerHTML = '<option value="">— Select project —</option>' +
+    (projectsList || []).map(p => `<option value="${poEsc(p.id)}">${poEsc((p.jobNo ? p.jobNo + ' – ' : '') + p.name)}</option>`).join('');
+  document.getElementById('dc-customer-list').innerHTML = (customers || []).map(c => `<option value="${poEsc(c.name)}">`).join('');
+}
+function dcFillFromProject() {
+  const p = (projectsList || []).find(x => x.id === document.getElementById('dc-project-select').value);
+  if (!p) return;
+  document.getElementById('dc-job-name').value = p.name || '';
+  document.getElementById('dc-job-no').value = p.jobNo || '';
+  if (p.customer) document.getElementById('dc-customer').value = p.customer;
+  if (p.address) document.getElementById('dc-site-address').value = p.address;
+}
+
+function addDCItem(desc = '', qty = '', unit = 'Nos', remarks = '') {
+  const cont = document.getElementById('dc-items-container');
+  const row = document.createElement('div');
+  row.className = 'dc-item-row';
+  row.innerHTML = `<div class="dc-num"></div>
+    <input type="text" class="dc-desc" placeholder="Item description / specification" />
+    <input type="number" class="dc-qty" placeholder="Qty" min="0" step="any" />
+    <input type="text" class="dc-unit" placeholder="Nos / Mtr / Set" />
+    <input type="text" class="dc-rem" placeholder="Remarks (optional)" />
+    <button class="del-btn dc-del" onclick="this.parentElement.remove();renumberDCItems()">✕</button>`;
+  row.querySelector('.dc-desc').value = desc;
+  row.querySelector('.dc-qty').value = qty;
+  row.querySelector('.dc-unit').value = unit;
+  row.querySelector('.dc-rem').value = remarks;
+  cont.appendChild(row);
+  renumberDCItems();
+}
+function renumberDCItems() {
+  document.querySelectorAll('#dc-items-container .dc-num').forEach((n, i) => n.textContent = i + 1);
+}
+
+// ── signature pads (finger / stylus / mouse) ──
+function dcSizePad(id) {
+  const st = dcPads[id];
+  if (!st) return;
+  const c = st.canvas, dpr = Math.max(window.devicePixelRatio || 1, 1);
+  const w = c.clientWidth, h = c.clientHeight;
+  if (!w || !h) return;
+  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  st.ctx.lineWidth = 2.4 * dpr; st.ctx.lineCap = 'round'; st.ctx.lineJoin = 'round'; st.ctx.strokeStyle = '#0f172a';
+  if (st.data) {
+    const img = new Image();
+    img.onload = () => st.ctx.drawImage(img, 0, 0, c.width, c.height);
+    img.src = st.data;
+  }
+}
+function dcInitPad(id) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  if (!dcPads[id]) {
+    const st = dcPads[id] = { canvas, ctx: canvas.getContext('2d'), drawing: false, data: '' };
+    const pos = e => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) }; };
+    canvas.addEventListener('pointerdown', e => {
+      e.preventDefault(); canvas.setPointerCapture(e.pointerId); st.drawing = true;
+      const p = pos(e); st.ctx.beginPath(); st.ctx.moveTo(p.x, p.y); st.ctx.lineTo(p.x + 0.1, p.y + 0.1); st.ctx.stroke();
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!st.drawing) return; e.preventDefault();
+      const p = pos(e); st.ctx.lineTo(p.x, p.y); st.ctx.stroke(); st.ctx.beginPath(); st.ctx.moveTo(p.x, p.y);
+    });
+    const end = () => {
+      if (!st.drawing) return; st.drawing = false;
+      const w = 500, h = Math.round(canvas.height * w / canvas.width);
+      const t = document.createElement('canvas'); t.width = w; t.height = h;
+      t.getContext('2d').drawImage(canvas, 0, 0, w, h);
+      st.data = t.toDataURL('image/png');
+    };
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+  }
+  dcSizePad(id);
+}
+function dcSetPad(id, dataUrl) {
+  if (!dcPads[id]) return;
+  dcPads[id].data = dataUrl || '';
+  dcSizePad(id);
+}
+function dcClearPad(id) {
+  const st = dcPads[id];
+  if (!st) return;
+  st.data = '';
+  st.ctx.clearRect(0, 0, st.canvas.width, st.canvas.height);
+}
+function dcPadData(id) { return (dcPads[id] && dcPads[id].data) || ''; }
+function dcUseSavedSig(key) {
+  const url = settings[key + 'DataUrl'];
+  if (url) dcSetPad('dc-eng-pad', url);
+}
+
+function resetDCForm() {
+  document.getElementById('dc-edit-id').value = '';
+  ['dc-number', 'dc-job-name', 'dc-job-no', 'dc-customer', 'dc-vehicle', 'dc-ref', 'dc-site-address', 'dc-notes', 'dc-cust-name', 'dc-eng-name'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('dc-project-select').value = '';
+  document.getElementById('dc-date').valueAsDate = new Date();
+  document.getElementById('dc-items-container').innerHTML = '';
+  ['dc-cust-pad', 'dc-eng-pad'].forEach(id => { if (dcPads[id]) dcPads[id].data = ''; });
+}
+
+// show the form, then size/restore the signature pads (canvases can't be sized while hidden)
+function dcOpenForm(custSign, engSign, scrollToSign) {
+  showPage('dcForm');
+  const sigs = [...[settings.sign1DataUrl ? ['sign1', 'Use Signature 1'] : null, settings.sign2DataUrl ? ['sign2', 'Use Signature 2'] : null].filter(Boolean)];
+  document.getElementById('dc-saved-sigs').innerHTML = sigs.map(([k, l]) => `<button class="btn btn-outline" style="padding:5px 12px;font-size:12px" onclick="dcUseSavedSig('${k}')">${l}</button>`).join(' ');
+  requestAnimationFrame(() => {
+    dcInitPad('dc-cust-pad'); dcInitPad('dc-eng-pad');
+    dcSetPad('dc-cust-pad', custSign); dcSetPad('dc-eng-pad', engSign);
+    if (scrollToSign) document.getElementById('dc-sign-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+
+function newDC() {
+  resetDCForm();
+  document.getElementById('dc-form-title').textContent = 'New Delivery Challan';
+  dcFillLists();
+  addDCItem();
+  dcAutoNumberIfNew();
+  dcOpenForm('', '', false);
+}
+
+function editDC(id, goSign) {
+  const o = deliveryChallans.find(x => x.id === id);
+  if (!o) return;
+  resetDCForm();
+  dcFillLists();
+  document.getElementById('dc-form-title').textContent = goSign ? 'Sign Delivery Challan' : 'Edit Delivery Challan';
+  document.getElementById('dc-edit-id').value = id;
+  document.getElementById('dc-number').value = o.number || '';
+  document.getElementById('dc-date').value = o.date || '';
+  document.getElementById('dc-job-name').value = o.jobName || '';
+  document.getElementById('dc-job-no').value = o.jobNo || '';
+  document.getElementById('dc-customer').value = o.customer || '';
+  document.getElementById('dc-vehicle').value = o.vehicleNo || '';
+  document.getElementById('dc-ref').value = o.refNo || '';
+  document.getElementById('dc-site-address').value = o.siteAddress || '';
+  document.getElementById('dc-notes').value = o.notes || '';
+  document.getElementById('dc-cust-name').value = o.customerName || '';
+  document.getElementById('dc-eng-name').value = o.engineerName || '';
+  (o.items && o.items.length ? o.items : [{}]).forEach(it => addDCItem(it.desc || '', it.qty ?? '', it.unit || '', it.remarks || ''));
+  dcOpenForm(o.customerSign || '', o.engineerSign || '', !!goSign);
+}
+
+function collectDCForm() {
+  const items = [...document.querySelectorAll('#dc-items-container .dc-item-row')].map(r => ({
+    desc: r.querySelector('.dc-desc').value.trim(),
+    qty: r.querySelector('.dc-qty').value === '' ? '' : parseFloat(r.querySelector('.dc-qty').value),
+    unit: r.querySelector('.dc-unit').value.trim(),
+    remarks: r.querySelector('.dc-rem').value.trim()
+  })).filter(it => it.desc);
+  return {
+    number: document.getElementById('dc-number').value.trim(),
+    date: document.getElementById('dc-date').value,
+    jobName: document.getElementById('dc-job-name').value.trim(),
+    jobNo: document.getElementById('dc-job-no').value.trim(),
+    customer: document.getElementById('dc-customer').value.trim(),
+    vehicleNo: document.getElementById('dc-vehicle').value.trim(),
+    refNo: document.getElementById('dc-ref').value.trim(),
+    siteAddress: document.getElementById('dc-site-address').value.trim(),
+    notes: document.getElementById('dc-notes').value.trim(),
+    customerName: document.getElementById('dc-cust-name').value.trim(),
+    engineerName: document.getElementById('dc-eng-name').value.trim(),
+    customerSign: dcPadData('dc-cust-pad'),
+    engineerSign: dcPadData('dc-eng-pad'),
+    items
+  };
+}
+
+function saveDC() {
+  const doc = collectDCForm();
+  if (!doc.number) { toast('Please enter the delivery challan number', 'error'); return; }
+  if (!doc.date) { toast('Please select the date', 'error'); return; }
+  if (!doc.jobName) { toast('Please enter the job name', 'error'); return; }
+  if (!doc.jobNo) { toast('Please enter the job number', 'error'); return; }
+  if (!doc.items.length) { toast('Add at least one item', 'error'); return; }
+  const editId = document.getElementById('dc-edit-id').value;
+  const dup = deliveryChallans.find(o => o.id !== editId && (o.number || '').trim().toLowerCase() === doc.number.toLowerCase());
+  if (dup) { alert(`⚠ DUPLICATE DELIVERY CHALLAN NUMBER\n\n"${doc.number}" is already used by ${dup.jobName || 'another challan'} (${dup.date || 'no date'}).\n\nPlease change the number.`); return; }
+  const prev = editId ? deliveryChallans.find(o => o.id === editId) : null;
+  const now = new Date().toISOString();
+  // keep the original signing time unless the signature changed
+  doc.customerSignedAt = doc.customerSign ? (prev && prev.customerSign === doc.customerSign ? (prev.customerSignedAt || now) : now) : '';
+  doc.engineerSignedAt = doc.engineerSign ? (prev && prev.engineerSign === doc.engineerSign ? (prev.engineerSignedAt || now) : now) : '';
+  doc.status = dcStatus(doc);
+  const ts = firebase.firestore.FieldValue.serverTimestamp();
+  const op = editId
+    ? db.collection(DC_COL).doc(editId).set({ ...doc, updatedAt: ts }, { merge: true })
+    : db.collection(DC_COL).add({ ...doc, createdAt: ts });
+  op.then(() => { toast(doc.status === 'Delivered' ? 'Delivery challan saved — Delivered ✓' : 'Saved — pending signature ✓', 'success'); showPage('deliveryChallans'); })
+    .catch(e => toast('Save failed: ' + e.message, 'error'));
+}
+
+function deleteDC(id) {
+  db.collection(DC_COL).doc(id).delete().then(() => toast('Delivery challan deleted', 'error')).catch(e => toast('Delete failed: ' + e.message, 'error'));
+}
+
+function generateDCHTML(doc) {
+  const s = settings;
+  const dateStr = d => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+  const dtStr = d => d ? new Date(d).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  const PRIMARY = '#1A3D63';
+  const qtyStr = it => (it.qty === '' || it.qty == null) ? '—' : Number(it.qty).toLocaleString('en-IN', { maximumFractionDigits: 3 });
+  const cell = 'border:1px solid #cbd5e1;padding:7px 8px;font-size:12px';
+  const rows = (doc.items || []).map((it, i) => `<tr>
+      <td style="${cell};text-align:center">${i + 1}</td>
+      <td style="${cell};padding:7px 10px">${poEsc(it.desc)}</td>
+      <td style="${cell};text-align:center">${qtyStr(it)}</td>
+      <td style="${cell};text-align:center">${poEsc(it.unit || '—')}</td>
+      <td style="${cell};padding:7px 10px">${poEsc(it.remarks || '')}</td></tr>`).join('');
+  const logo = s.logoDataUrl ? `<img src="${s.logoDataUrl}" style="height:44px;max-width:180px;object-fit:contain" />` : '';
+  const sigBox = (title, name, sign, signedAt, forName) => `<div style="flex:1;border:1px solid #cbd5e1;border-radius:6px;padding:10px 12px">
+      <div style="font-size:10px;font-weight:700;color:#64748b;letter-spacing:.5px">${title}</div>
+      <div style="height:80px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #1e293b;margin-top:6px">${sign ? `<img src="${sign}" style="max-height:74px;max-width:100%;object-fit:contain" />` : '<span style="font-size:10px;color:#94a3b8">Signature</span>'}</div>
+      <div style="font-size:12px;font-weight:700;margin-top:6px">${poEsc(name || '________________')}</div>
+      ${forName ? `<div style="font-size:10px;color:#64748b">${poEsc(forName)}</div>` : ''}
+      ${signedAt ? `<div style="font-size:10px;color:#64748b;margin-top:2px">Signed: ${dtStr(signedAt)}</div>` : ''}
+    </div>`;
+  return `<div style="width:794px;min-height:1000px;box-sizing:border-box;padding:40px 46px;background:#fff;color:#1e293b;font-family:'DM Sans',Arial,sans-serif;position:relative">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid ${PRIMARY};padding-bottom:14px">
+      <div>${logo}<div style="font-size:16px;font-weight:800;color:${PRIMARY};margin-top:4px">${poEsc(s.company || 'AIRDOOR')}</div>
+        <div style="font-size:10px;color:#475569;max-width:360px;line-height:1.5;margin-top:2px">${poEsc(s.address || '')}</div>
+        <div style="font-size:10px;color:#475569">${poEsc([s.phone, s.email].filter(Boolean).join(' | '))}</div></div>
+      <div style="text-align:right"><div style="font-size:24px;font-weight:800;color:${PRIMARY};letter-spacing:1px">DELIVERY CHALLAN</div>
+        <div style="font-size:12px;margin-top:8px"><b>DC No.:</b> ${poEsc(doc.number || '—')}</div>
+        <div style="font-size:12px;margin-top:2px"><b>Date:</b> ${dateStr(doc.date)}</div></div>
+    </div>
+    <div style="display:flex;gap:18px;margin-top:18px">
+      <div style="flex:1;border:1px solid #cbd5e1;border-radius:6px;padding:10px 12px">
+        <div style="font-size:10px;font-weight:700;color:#64748b;letter-spacing:.5px">JOB DETAILS</div>
+        <div style="font-size:13px;font-weight:700;margin-top:4px">${poEsc(doc.jobName || '—')}</div>
+        <div style="font-size:11px;margin-top:4px"><b>Job No.:</b> ${poEsc(doc.jobNo || '—')}</div>
+        ${doc.refNo ? `<div style="font-size:11px;margin-top:2px"><b>PO / WO Ref.:</b> ${poEsc(doc.refNo)}</div>` : ''}
+      </div>
+      <div style="flex:1;border:1px solid #cbd5e1;border-radius:6px;padding:10px 12px">
+        <div style="font-size:10px;font-weight:700;color:#64748b;letter-spacing:.5px">DELIVERED TO</div>
+        <div style="font-size:13px;font-weight:700;margin-top:4px">${poEsc(doc.customer || '—')}</div>
+        ${doc.siteAddress ? `<div style="font-size:11px;color:#475569;margin-top:2px">${poEsc(doc.siteAddress)}</div>` : ''}
+        ${doc.vehicleNo ? `<div style="font-size:11px;margin-top:4px"><b>Vehicle No.:</b> ${poEsc(doc.vehicleNo)}</div>` : ''}
+      </div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;margin-top:20px">
+      <thead><tr style="background:${PRIMARY};color:#fff">
+        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;width:44px">Sl.</th>
+        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;text-align:left">Item Description</th>
+        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;width:80px">Qty</th>
+        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;width:80px">Unit</th>
+        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;width:150px;text-align:left">Remarks</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="font-size:11px;font-weight:700;margin-top:8px;text-align:right">Total item lines delivered: ${(doc.items || []).length}</div>
+    ${doc.notes ? `<div style="margin-top:16px"><div style="font-size:11px;font-weight:700;color:${PRIMARY}">Remarks</div><div style="font-size:11px;color:#334155;white-space:pre-wrap;margin-top:4px;line-height:1.5">${poEsc(doc.notes)}</div></div>` : ''}
+    <div style="font-size:11px;color:#334155;margin-top:34px;line-height:1.5">We confirm that the above items have been delivered / received at site in good condition and in the quantities stated.</div>
+    <div style="display:flex;gap:24px;margin-top:14px">
+      ${sigBox('RECEIVED BY — CUSTOMER', doc.customerName, doc.customerSign, doc.customerSignedAt, doc.customer)}
+      ${sigBox('DELIVERED BY — SITE ENGINEER', doc.engineerName, doc.engineerSign, doc.engineerSignedAt, 'for ' + (s.company || 'AIRDOOR'))}
+    </div>
+    <div style="font-size:10px;color:#64748b;margin-top:22px;border:1px dashed #94a3b8;padding:8px 10px;border-radius:4px;line-height:1.5">This is a Delivery Challan only. It is not an invoice or a tax document and is not a request for payment.</div>
+  </div>`;
+}
+
+function previewDC() {
+  dcPreviewDoc = collectDCForm();
+  document.getElementById('dc-preview').innerHTML = generateDCHTML(dcPreviewDoc);
+  document.getElementById('dc-preview-back').onclick = () => showPage('dcForm');
+  document.getElementById('dc-preview-back').textContent = '← Edit';
+  showPage('dcPreview');
+}
+function viewDC(id) {
+  const o = deliveryChallans.find(x => x.id === id);
+  if (!o) return;
+  dcPreviewDoc = o;
+  document.getElementById('dc-preview').innerHTML = generateDCHTML(o);
+  document.getElementById('dc-preview-back').onclick = () => showPage('deliveryChallans');
+  document.getElementById('dc-preview-back').textContent = '← Back';
+  showPage('dcPreview');
+}
+
+async function _renderAndDownloadDC(doc) {
+  let tempDiv = document.getElementById('_dc_pdf_temp');
+  if (!tempDiv) {
+    tempDiv = document.createElement('div');
+    tempDiv.id = '_dc_pdf_temp';
+    tempDiv.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:white;z-index:-1';
+    document.body.appendChild(tempDiv);
+  }
+  tempDiv.innerHTML = generateDCHTML(doc);
+  if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+  // make sure signature images are decoded before capture
+  await Promise.all([...tempDiv.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  toast('Generating PDF…');
+  await renderPAToPDF(tempDiv.firstElementChild, ('Delivery Challan - ' + (doc.number || 'draft')).replace(/[\/\\]/g, '-'));
+  toast('PDF downloaded! ✓', 'success');
+}
+function downloadDCPDF() { if (dcPreviewDoc) _renderAndDownloadDC(dcPreviewDoc); }
+function downloadSavedDCPDF(id) { const o = deliveryChallans.find(x => x.id === id); if (o) _renderAndDownloadDC(o); }
+
 function previewSavedPA(id) {
   const doc = paymentAdvices.find(d => d.id === id);
   if (!doc) return;
@@ -7869,7 +8420,7 @@ function amcIssueInvoice(id, qtrLabel) {
   // Set pending context — will be consumed after invoice generated
   pendingAmcQtr = { amcId: id, qtrLabel: targetQtr.label };
 
-  showPage('new');
+  startNewDocument();
   selectType('Tax Invoice');
 
   if (cust) {
