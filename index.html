@@ -1095,6 +1095,23 @@
         </div>
       </div>
 
+      <!-- AMC BILL (Proforma only) -->
+      <div class="form-card" id="amc-bill-wrap" style="display:none">
+        <div class="form-title"><span>🔧</span> AMC Bill <span style="color:var(--red)">*</span></div>
+        <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
+          <div style="font-size:13px;font-weight:600;color:var(--gray800)">Is this proforma for an AMC contract?</div>
+          <label style="display:flex;gap:6px;align-items:center;cursor:pointer;font-size:14px"><input type="radio" name="doc-amc-bill" id="amc-bill-yes" value="yes" onchange="onAmcBillChange()" style="width:auto" /> Yes</label>
+          <label style="display:flex;gap:6px;align-items:center;cursor:pointer;font-size:14px"><input type="radio" name="doc-amc-bill" id="amc-bill-no" value="no" onchange="onAmcBillChange()" style="width:auto" /> No</label>
+        </div>
+        <div id="amc-bill-fields" class="form-grid" style="display:none;margin-top:16px">
+          <div class="form-group"><label>AMC Contract <span style="color:var(--red)">*</span></label>
+            <select id="doc-amc-contract" onchange="onAmcContractChange()"><option value="">— Select contract —</option></select></div>
+          <div class="form-group"><label>Quarter <span style="color:var(--red)">*</span></label>
+            <select id="doc-amc-quarter" onchange="onAmcQuarterChange()"><option value="">— Select quarter —</option><option value="Q1">Q1</option><option value="Q2">Q2</option><option value="Q3">Q3</option><option value="Q4">Q4</option></select></div>
+        </div>
+        <div id="amc-bill-hint" style="font-size:12px;color:var(--gray600);margin-top:10px"></div>
+      </div>
+
       <!-- CLIENT INFO -->
       <div class="form-card">
         <div class="form-title"><span>🏢</span> Client Information</div>
@@ -1110,7 +1127,7 @@
         <div class="form-grid">
           <div class="form-group">
             <label>Client Name / M/S</label>
-            <input type="text" id="client-name" placeholder="e.g. M/S MOUNT AIR" />
+            <input type="text" id="client-name" placeholder="e.g. M/S MOUNT AIR" oninput="refreshAmcContractSelect()" />
           </div>
           <div class="form-group">
             <label>Client GST No.</label>
@@ -1443,12 +1460,16 @@
       </div>
 
       <!-- Summary cards -->
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:20px">
         <div class="stat-card green" data-icon="🔧"><div class="stat-label">Active AMCs</div><div class="stat-value" id="amc-stat-active">0</div><div class="stat-sub">Currently running</div></div>
         <div class="stat-card red" data-icon="🧾"><div class="stat-label">Invoices Due Now</div><div class="stat-value" id="amc-stat-inv-due">0</div><div class="stat-sub">Quarter reached, not billed</div></div>
         <div class="stat-card gold" data-icon="⏳"><div class="stat-label">Quarters Pending</div><div class="stat-value" id="amc-stat-qtrs-pending">0</div><div class="stat-sub">Across all active contracts</div></div>
+        <div class="stat-card blue" data-icon="📄"><div class="stat-label">Billed (₹)</div><div class="stat-value" id="amc-stat-billed">₹0</div><div class="stat-sub">Quarters with a proforma / invoice</div></div>
+        <div class="stat-card red" data-icon="💸"><div class="stat-label">Pending (₹)</div><div class="stat-value" id="amc-stat-pending">₹0</div><div class="stat-sub" id="amc-stat-pending-sub">0 quarters not billed</div></div>
         <div class="stat-card blue" data-icon="💰"><div class="stat-label">Total AMC Value</div><div class="stat-value" id="amc-stat-value">₹0</div><div class="stat-sub">Active contracts</div></div>
       </div>
+
+      <div style="font-size:12px;color:var(--gray600);margin:-6px 0 14px">Quarter status: 📄 Proforma generated &nbsp;·&nbsp; ✅ Billed &nbsp;·&nbsp; 🟡 Invoice generated (to confirm) &nbsp;·&nbsp; 🔴 Due — not billed &nbsp;·&nbsp; ⏳ Upcoming. Each quarter = contract value ÷ 4.</div>
 
       <!-- Filters -->
       <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap">
@@ -1482,13 +1503,14 @@
               <th>Period</th>
               <th>Value</th>
               <th>Quarters Billed</th>
+              <th>Pending</th>
               <th>Status</th>
               <th>Docs</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody id="amc-tbody">
-            <tr><td colspan="10"><div class="empty-state"><div class="empty-icon">🔧</div><h3>No AMC contracts yet</h3><p>Click "Add AMC Contract" to get started</p></div></td></tr>
+            <tr><td colspan="11"><div class="empty-state"><div class="empty-icon">🔧</div><h3>No AMC contracts yet</h3><p>Click "Add AMC Contract" to get started</p></div></td></tr>
           </tbody>
         </table>
       </div>
@@ -2034,8 +2056,8 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>PO No.</th><th>Date</th><th>Supplier</th><th>Project / Site</th><th>Items</th><th>Delivery By</th><th>Status</th><th>Actions</th></tr></thead>
-          <tbody id="po-tbody"><tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🛒</div><h3>No purchase orders yet</h3><p>Click "New Purchase Order" to create one</p></div></td></tr></tbody>
+          <thead><tr><th>PO No.</th><th>Date</th><th>Supplier</th><th>Project / Site</th><th>Items</th><th>Value</th><th>Delivery By</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="po-tbody"><tr><td colspan="9"><div class="empty-state"><div class="empty-icon">🛒</div><h3>No purchase orders yet</h3><p>Click "New Purchase Order" to create one</p></div></td></tr></tbody>
         </table>
       </div>
     </div>
@@ -2057,6 +2079,9 @@
         <div class="form-grid">
           <div class="form-group"><label>PO Number</label><input type="text" id="po-number" /></div>
           <div class="form-group"><label>PO Date</label><input type="date" id="po-date" onchange="poAutoNumberIfNew()" /></div>
+          <div class="form-group"><label>PO Type</label><select id="po-type" onchange="onPOTypeChange()"><option value="nongst">Non-GST PO</option><option value="gst">GST PO</option></select></div>
+          <div class="form-group" id="po-supplier-gstin-wrap" style="display:none"><label>Supplier GSTIN <span style="font-size:10px;color:var(--gray400);font-weight:400">(optional)</span></label><input type="text" id="po-supplier-gstin" placeholder="e.g. 32ABCDE1234F1Z5" style="text-transform:uppercase" /></div>
+          <div class="form-group full" id="po-type-hint" style="display:none;font-size:12px;color:var(--gray600);margin-top:-6px">GST PO: the billing / invoice address <strong>Airdoor Airconditioning — GSTIN 32BYEPC5136L1ZM</strong> is printed on the PO so the supplier raises the GST invoice on it.</div>
           <div class="form-group"><label>Supplier / Vendor</label><input type="text" id="po-supplier" list="po-supplier-list" placeholder="Supplier name" /><datalist id="po-supplier-list"></datalist></div>
           <div class="form-group"><label>Supplier Contact</label><input type="text" id="po-contact" placeholder="Phone / email (optional)" /></div>
           <div class="form-group full"><label>Supplier Address</label><input type="text" id="po-address" placeholder="Optional" /></div>
@@ -2068,8 +2093,9 @@
       </div>
       <div class="form-card">
         <div class="form-title"><span>📦</span> Items Ordered</div>
-        <div style="display:grid;grid-template-columns:40px 1fr 90px 110px 40px;gap:8px;font-size:11px;font-weight:700;color:var(--gray600);margin-bottom:6px"><div>#</div><div>Item Description</div><div>Qty</div><div>Unit</div><div></div></div>
+        <div class="po-grid-head" style="display:grid;grid-template-columns:36px 1fr 80px 90px 100px 110px 36px;gap:8px;font-size:11px;font-weight:700;color:var(--gray600);margin-bottom:6px"><div>#</div><div>Item Description</div><div>Qty</div><div>Unit</div><div>Rate ₹ <span style="font-weight:400">(optional)</span></div><div>Amount ₹</div><div></div></div>
         <div id="po-items-container"></div>
+        <div id="po-total-wrap" style="display:none;text-align:right;margin-top:12px;padding-top:10px;border-top:1px solid var(--gray100);font-size:13px;color:var(--gray600)">Total (excl. taxes): <strong id="po-total" style="font-size:16px;color:var(--navy)">₹0.00</strong></div>
         <button class="btn btn-outline" style="margin-top:10px" onclick="addPOItem()">＋ Add Item</button>
       </div>
       <div class="form-card">
@@ -3054,6 +3080,9 @@ function listenToData() {
     updateDashboard();
     renderList();
     renderCustomersTable();
+    if (document.getElementById('page-amc')?.classList.contains('active')) renderAmcTable();
+    updateAmcDashWidget();
+    updateAmcBadge();
     if (document.getElementById('page-invoiceHistory')?.classList.contains('active')) renderInvoiceHistory();
     if (document.getElementById('page-reports')?.classList.contains('active') && typeof currentReportTab !== 'undefined' && currentReportTab === 'pnl') renderPnL();
   }));
@@ -3338,6 +3367,8 @@ function selectType(type) {
   if (type === 'Proforma Invoice') document.getElementById('type-proforma').classList.add('selected-proforma');
   if (type === 'Quotation') document.getElementById('type-quotation').classList.add('selected-quotation');
   document.getElementById('against-proforma-wrap').style.display = type === 'Tax Invoice' ? '' : 'none';
+  const _amcWrap = document.getElementById('amc-bill-wrap'); if (_amcWrap) _amcWrap.style.display = type === 'Proforma Invoice' ? '' : 'none';
+  if (type === 'Proforma Invoice') refreshAmcContractSelect();
   document.getElementById('items-section')?.classList.toggle('show-hsn', type === 'Tax Invoice');
   if (type === 'Tax Invoice') populateProformaDropdown();
   if (!editingDocId) autoNumber();
@@ -3510,6 +3541,7 @@ function collectFormData() {
     notes: document.getElementById('doc-notes').value,
     serviceReportUrl: pendingServiceReport ? pendingServiceReport.url : (currentServiceReportOnLoad ? currentServiceReportOnLoad.url : ''),
     serviceReportName: pendingServiceReport ? pendingServiceReport.name : (currentServiceReportOnLoad ? currentServiceReportOnLoad.name : ''),
+    ...amcBillFields(),
     items, subtotal, discount, discType, discVal, taxType, cgst, sgst, igst, roundOff, grand, settings: { ...settings }
   };
 }
@@ -3728,7 +3760,7 @@ function _persistDoc(doc, status, successMsg) {
   }
 }
 
-// Pending AMC quarter context — set by amcIssueInvoice, consumed after invoice saved
+// Pending AMC quarter context — set by amcIssueInvoice (Tax Invoice path), consumed after invoice saved
 let pendingAmcQtr = null; // { amcId, qtrLabel }
 
 function saveDraft() {
@@ -3757,6 +3789,7 @@ function _finalizeGenerate(doc, signatureUrl) {
 function generateDoc() {
   const doc = collectFormData();
   if (!doc.clientName) { toast('Please enter client name', 'error'); return; }
+  if (!validateAmcBill(doc)) return;
   if (!doc.number) { autoNumber(true); doc.number = document.getElementById('doc-number').value; }
   const dupDoc = findDuplicateDoc(doc.number, editingDocId);
   if (dupDoc) { _warnDuplicateNumber(doc.number, dupDoc); return; }
@@ -3850,6 +3883,7 @@ function editDraft(id) {
   (doc.items || []).forEach(item => addItem(item.desc, item.hsn, item.qty, item.unit, item.rate, item.amount));
   if (!doc.items || !doc.items.length) addItem();
 
+  if (doc.type === 'Proforma Invoice') setAmcBillForm(doc);
   selectType(doc.type);
   updateTaxDisplay();
   calcTotals();
@@ -4333,7 +4367,7 @@ function downloadBackupJSON() {
     documents,
     settings,
     customers,
-    projects,
+    projects: projectsList,
     expenses,
     purchases,
     employees,
@@ -4341,7 +4375,9 @@ function downloadBackupJSON() {
     payments,
     deposits,
     vendorDeposits,
-    partnerCredits
+    partnerCredits,
+    purchaseOrders,
+    deliveryChallans
   }, null, 2);
   const blob = new Blob([payload], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -4358,7 +4394,7 @@ function restoreFromJSON(e) {
     try {
       const data = JSON.parse(ev.target.result);
       if (!Array.isArray(data.documents)) { toast('Invalid backup file', 'error'); return; }
-      if (!confirm('This will overwrite current settings and documents. Continue?')) return;
+      if (!confirm('This will overwrite current settings, documents, purchase orders and delivery challans. Continue?')) return;
       toast('Restoring from backup…', '');
       const existing = await db.collection(DOCS_COLLECTION).get();
       await Promise.all(existing.docs.map(d => d.ref.delete()));
@@ -4366,6 +4402,17 @@ function restoreFromJSON(e) {
         const { id, ...rest } = d; rest.createdAt = firebase.firestore.FieldValue.serverTimestamp();
         return db.collection(DOCS_COLLECTION).add(rest);
       }));
+      // Purchase Orders & Delivery Challans (only replaced when the backup file contains them)
+      for (const [key, col] of [['purchaseOrders', PO_COL], ['deliveryChallans', DC_COL]]) {
+        if (!Array.isArray(data[key])) continue;
+        const ex = await db.collection(col).get();
+        await Promise.all(ex.docs.map(d => d.ref.delete()));
+        await Promise.all(data[key].map(d => {
+          const { id, createdAt, updatedAt, ...rest } = d;
+          rest.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+          return db.collection(col).add(rest);
+        }));
+      }
       if (data.settings) await SETTINGS_REF.set(data.settings);
       toast('Restored successfully! ✓', 'success');
       filterDocs('all');
@@ -4536,6 +4583,7 @@ function _clearDocForm() {
   ['doc-number','doc-date','doc-job','doc-po','client-name','client-gst','client-address','client-contact','doc-worksite','doc-terms','doc-payment-terms','doc-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   ['doc-project-select','customer-select','doc-against-proforma'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   document.getElementById('discount-val').value = '0';
+  resetAmcBillForm();
 }
 
 function startNewDocument() {
@@ -4634,6 +4682,7 @@ function fillCustomerFromSelect() {
   document.getElementById('client-gst').value = c.gst || '';
   document.getElementById('client-address').value = c.address || '';
   document.getElementById('client-contact').value = c.contact || '';
+  refreshAmcContractSelect();
 }
 
 function openCustomerModal(id) {
@@ -7306,7 +7355,7 @@ function renderPurchaseOrders() {
   el('po-stat-suppliers', new Set(list.map(o => o.supplier).filter(Boolean)).size);
 
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🛒</div><h3>No purchase orders found</h3></div></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9"><div class="empty-state"><div class="empty-icon">🛒</div><h3>No purchase orders found</h3></div></td></tr>';
     return;
   }
   const badge = st => {
@@ -7317,11 +7366,12 @@ function renderPurchaseOrders() {
     const menuId = 'po-menu-' + o.id;
     const edit = `<div style="padding:9px 14px;cursor:pointer;font-size:12px;color:var(--gray800);font-weight:600" onmouseover="this.style.background='var(--gray50)'" onmouseout="this.style.background='none'" onclick="toggleMenu('${menuId}');editPO('${o.id}')">✏ Edit</div>`;
     return `<tr>
-      <td style="font-weight:600">${poEsc(o.number || '—')}</td>
+      <td style="font-weight:600">${poEsc(o.number || '—')}${o.gstPO ? ' <span style="background:#111;color:#fff;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:700;margin-left:4px">GST</span>' : ''}</td>
       <td style="font-size:12px">${poEsc(o.date || '—')}</td>
       <td style="font-weight:600;color:var(--navy)">${poEsc(o.supplier || '—')}</td>
       <td style="font-size:13px">${poEsc(o.project || '—')}</td>
       <td style="font-size:12px">${(o.items || []).length}</td>
+      <td class="amount-cell">${poTotal(o.items) === null ? '—' : '₹' + poTotal(o.items).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
       <td style="font-size:12px">${poEsc(o.deliveryDate || '—')}</td>
       <td>${badge(o.status)}</td>
       <td><div style="display:flex;gap:6px;align-items:center">
@@ -7363,27 +7413,67 @@ function poFillDatalists() {
   document.getElementById('po-project-list').innerHTML = (projectsList || []).map(p => `<option value="${poEsc(p.name)}">`).join('');
 }
 
-function addPOItem(desc = '', qty = '', unit = 'Nos') {
+function addPOItem(desc = '', qty = '', unit = 'Nos', rate = '') {
   const cont = document.getElementById('po-items-container');
   const row = document.createElement('div');
   row.className = 'po-item-row';
-  row.style.cssText = 'display:grid;grid-template-columns:40px 1fr 90px 110px 40px;gap:8px;margin-bottom:8px;align-items:center';
+  row.style.cssText = 'display:grid;grid-template-columns:36px 1fr 80px 90px 100px 110px 36px;gap:8px;margin-bottom:8px;align-items:center';
   row.innerHTML = `<div class="po-item-num" style="font-weight:700;color:var(--gray600)"></div>
     <input type="text" placeholder="Item description / specification" />
-    <input type="number" placeholder="Qty" min="0" step="any" />
+    <input type="number" placeholder="Qty" min="0" step="any" oninput="recalcPORow(this)" />
     <input type="text" placeholder="Nos / Mtr / Kg" />
-    <button class="del-btn" onclick="this.parentElement.remove();renumberPOItems()">✕</button>`;
+    <input type="number" placeholder="Rate" min="0" step="any" oninput="recalcPORow(this)" />
+    <input type="text" placeholder="—" readonly tabindex="-1" style="background:var(--gray50);font-weight:600" />
+    <button class="del-btn" onclick="this.parentElement.remove();renumberPOItems();updatePOTotal()">✕</button>`;
   const inputs = row.querySelectorAll('input');
-  inputs[0].value = desc; inputs[1].value = qty; inputs[2].value = unit;
+  inputs[0].value = desc; inputs[1].value = qty; inputs[2].value = unit; inputs[3].value = rate;
   cont.appendChild(row);
   renumberPOItems();
+  recalcPORow(inputs[3]);
+}
+// Rate is optional: with no rate the row has no amount and the PO is still valid.
+function recalcPORow(el) {
+  const row = el.closest('.po-item-row'); if (!row) return;
+  const i = row.querySelectorAll('input');
+  const rate = i[3].value;
+  i[4].value = rate === '' ? '' : ((parseFloat(i[1].value) || 0) * (parseFloat(rate) || 0)).toFixed(2);
+  updatePOTotal();
+}
+function updatePOTotal() {
+  let any = false, total = 0;
+  document.querySelectorAll('#po-items-container .po-item-row').forEach(r => {
+    const a = r.querySelectorAll('input')[4].value;
+    if (a !== '') { any = true; total += parseFloat(a) || 0; }
+  });
+  const wrap = document.getElementById('po-total-wrap');
+  if (wrap) wrap.style.display = any ? '' : 'none';
+  const t = document.getElementById('po-total');
+  if (t) t.textContent = '₹' + total.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+}
+function poItemAmount(it) {
+  if (it.rate === '' || it.rate == null || isNaN(it.rate)) return null;
+  return (parseFloat(it.qty) || 0) * Number(it.rate);
+}
+function poTotal(items) {
+  let any = false, t = 0;
+  (items || []).forEach(it => { const a = poItemAmount(it); if (a !== null) { any = true; t += a; } });
+  return any ? t : null;
 }
 function renumberPOItems() {
   document.querySelectorAll('#po-items-container .po-item-num').forEach((n, i) => n.textContent = i + 1);
 }
 
+function onPOTypeChange() {
+  const gst = document.getElementById('po-type').value === 'gst';
+  document.getElementById('po-supplier-gstin-wrap').style.display = gst ? '' : 'none';
+  document.getElementById('po-type-hint').style.display = gst ? '' : 'none';
+}
+
 function resetPOForm() {
   document.getElementById('po-edit-id').value = '';
+  document.getElementById('po-type').value = 'nongst';
+  document.getElementById('po-supplier-gstin').value = '';
+  onPOTypeChange();
   ['po-number', 'po-supplier', 'po-contact', 'po-address', 'po-project', 'po-delivery', 'po-delivery-address', 'po-notes'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('po-date').valueAsDate = new Date();
   document.getElementById('po-status').value = 'Draft';
@@ -7416,14 +7506,19 @@ function editPO(id) {
   document.getElementById('po-delivery-address').value = o.deliveryAddress || '';
   document.getElementById('po-notes').value = o.notes || '';
   document.getElementById('po-status').value = o.status || 'Draft';
-  (o.items && o.items.length ? o.items : [{}]).forEach(it => addPOItem(it.desc || '', it.qty ?? '', it.unit || ''));
+  document.getElementById('po-type').value = o.gstPO ? 'gst' : 'nongst';
+  document.getElementById('po-supplier-gstin').value = o.supplierGstin || '';
+  onPOTypeChange();
+  (o.items && o.items.length ? o.items : [{}]).forEach(it => addPOItem(it.desc || '', it.qty ?? '', it.unit || '', it.rate ?? ''));
   showPage('poForm');
 }
 
 function collectPOForm() {
   const items = [...document.querySelectorAll('#po-items-container .po-item-row')].map(r => {
     const i = r.querySelectorAll('input');
-    return { desc: i[0].value.trim(), qty: i[1].value === '' ? '' : parseFloat(i[1].value), unit: i[2].value.trim() };
+    const rate = i[3].value === '' ? '' : parseFloat(i[3].value);
+    const qty = i[1].value === '' ? '' : parseFloat(i[1].value);
+    return { desc: i[0].value.trim(), qty, unit: i[2].value.trim(), rate, amount: rate === '' ? '' : (qty || 0) * rate };
   }).filter(it => it.desc);
   return {
     number: document.getElementById('po-number').value.trim(),
@@ -7436,6 +7531,8 @@ function collectPOForm() {
     deliveryAddress: document.getElementById('po-delivery-address').value.trim(),
     notes: document.getElementById('po-notes').value.trim(),
     status: document.getElementById('po-status').value,
+    gstPO: document.getElementById('po-type').value === 'gst',
+    supplierGstin: document.getElementById('po-type').value === 'gst' ? document.getElementById('po-supplier-gstin').value.trim().toUpperCase() : '',
     items
   };
 }
@@ -7461,56 +7558,141 @@ function deletePO(id) {
   db.collection(PO_COL).doc(id).delete().then(() => toast('Purchase order deleted', 'error')).catch(e => toast('Delete failed: ' + e.message, 'error'));
 }
 
+// ═══════════════════════════════════════════════════════
+// PO / DC DOCUMENT STYLE — same look as the invoices (navy theme, ruled boxes, cell borders),
+// the only difference is that there is NO logo: just the company name + address details.
+// Always a full A4 sheet (794 × 1118 px): the footer sits at the bottom and the item table is padded
+// with blank ruled rows (see fitFormDoc), so there is no large empty gap.
+// ═══════════════════════════════════════════════════════
+const PO_GST_BILLING = {
+  name: 'Airdoor Airconditioning',
+  gstin: '32BYEPC5136L1ZM',
+  address: '38/246 Chenath Building, Panakkad, Malappuram, Kerala, India',
+  pincode: '676505',
+  phones: '8592888840, 8582888839'
+};
+const FORM_NAVY = '#1A3D63';
+const FORM_BORDER = '#cbd5e1';
+const FORM_TEXT = '#1e293b';
+const FORM_MUTED = '#64748b';
+const FORM_FONT = "'DM Sans',Arial,sans-serif";
+const FORM_CELL = `border:1px solid ${FORM_BORDER};padding:7px 8px;font-size:12px;color:${FORM_TEXT}`;
+
+// Fills the free space of a PO / DC sheet with ruled blank rows so the sheet is a full A4 page with the
+// footer at the bottom. Must run once the sheet is in the DOM and visible. Long lists that already
+// exceed one page are left untouched.
+function fitFormDoc(root) {
+  if (!root) return;
+  const tb = root.querySelector('tbody[data-fill]');
+  const area = tb ? tb.closest('[data-fill-area]') : null;
+  if (!tb || !area) return;
+  const n = parseInt(tb.getAttribute('data-fill'), 10) || 1;
+  tb.querySelectorAll('tr[data-blank]').forEach(r => r.remove());
+  const mk = () => { const tr = document.createElement('tr'); tr.setAttribute('data-blank', '1'); tr.innerHTML = Array(n).fill(`<td style="${FORM_CELL}">&nbsp;</td>`).join(''); return tr; };
+  const avail = area.clientHeight;
+  area.style.flex = 'none';
+  const natural = () => area.offsetHeight;
+  const free = avail - natural() - 1;
+  if (free < 20) { area.style.flex = ''; return; }
+  const probe = mk(); tb.appendChild(probe);
+  const rowH = probe.getBoundingClientRect().height || 30;
+  const cnt = Math.floor(free / rowH);
+  for (let i = 1; i < cnt; i++) tb.appendChild(mk());
+  if (cnt < 1) probe.remove();
+  // spread the remainder evenly over the blank rows so the table ends flush with the footer
+  const blanks = [...tb.querySelectorAll('tr[data-blank]')];
+  if (blanks.length) {
+    let extra = avail - natural() - 1;
+    for (let k = 0; k < 4 && Math.abs(extra) >= 1; k++) {
+      const per = extra / blanks.length;
+      blanks.forEach(r => { const h = r.getBoundingClientRect().height + per; r.querySelectorAll('td').forEach(td => td.style.height = h + 'px'); });
+      extra = avail - natural() - 1;
+    }
+    if (extra < 0) { const h = blanks[blanks.length - 1].getBoundingClientRect().height + extra; blanks[blanks.length - 1].querySelectorAll('td').forEach(td => td.style.height = Math.max(h, 10) + 'px'); }
+  }
+  area.style.flex = '';
+}
+
+// Sheet: navy header rule, title + meta on the right, then body and footer (stretches to a full A4 page).
+function formDocShell({ title, headerLeft, meta, body, footer }) {
+  const metaHTML = meta.filter(m => m && m[1] !== undefined && m[1] !== '').map(([k, v], i) =>
+    `<div style="font-size:12px;margin-top:${i === 0 ? 8 : 2}px"><b>${k}:</b> ${v}</div>`).join('');
+  return `<div style="width:794px;min-height:1118px;box-sizing:border-box;padding:40px 46px;background:#fff;color:${FORM_TEXT};font-family:${FORM_FONT};display:flex;flex-direction:column">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid ${FORM_NAVY};padding-bottom:14px">
+      <div>${headerLeft}</div>
+      <div style="text-align:right"><div style="font-size:24px;font-weight:800;color:${FORM_NAVY};letter-spacing:1px">${title}</div>${metaHTML}</div>
+    </div>
+    ${body}
+    ${footer}
+  </div>`;
+}
+
+// Ruled item table (navy header, light cell borders). Blank rows are added by fitFormDoc.
+function formItemTable(cols, rows, tfootHTML) {
+  const th = cols.map(c => `<th style="border:1px solid ${FORM_NAVY};padding:8px;background:${FORM_NAVY};color:#fff;font-size:11px;${c.w ? 'width:' + c.w + 'px;' : ''}text-align:${c.align || 'center'}">${c.h}</th>`).join('');
+  const tr = rows.map(r => `<tr>${r.map((v, i) => `<td style="${FORM_CELL};vertical-align:top;text-align:${cols[i].align || 'center'}${cols[i].align === 'left' || cols[i].align === 'right' ? '' : ''}">${v}</td>`).join('')}</tr>`).join('');
+  return `<table style="width:100%;border-collapse:collapse;table-layout:fixed"><thead><tr>${th}</tr></thead><tbody data-fill="${cols.length}">${tr}</tbody>${tfootHTML || ''}</table>`;
+}
+
+// Rounded info box (supplier / site / job / delivered-to)
+function formBox(label, inner) {
+  return `<div style="flex:1;border:1px solid ${FORM_BORDER};border-radius:6px;padding:10px 12px"><div style="font-size:10px;font-weight:700;color:${FORM_MUTED};letter-spacing:.5px;text-transform:uppercase">${label}</div>${inner}</div>`;
+}
+
 function generatePOHTML(doc) {
   const s = settings;
   const dateStr = d => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
-  const PRIMARY = '#1A3D63';
-  const showUnit = it => (it.qty === '' || it.qty == null) ? '—' : Number(it.qty).toLocaleString('en-IN', { maximumFractionDigits: 3 });
-  const rows = (doc.items || []).map((it, i) => `<tr>
-      <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;font-size:12px">${i + 1}</td>
-      <td style="border:1px solid #cbd5e1;padding:7px 10px;font-size:12px">${poEsc(it.desc)}</td>
-      <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;font-size:12px">${showUnit(it)}</td>
-      <td style="border:1px solid #cbd5e1;padding:7px 8px;text-align:center;font-size:12px">${poEsc(it.unit || '—')}</td></tr>`).join('');
-  const logo = s.logoDataUrl ? `<img src="${s.logoDataUrl}" style="height:44px;max-width:180px;object-fit:contain" />` : '';
-  return `<div style="width:794px;min-height:1000px;box-sizing:border-box;padding:40px 46px;background:#fff;color:#1e293b;font-family:'DM Sans',Arial,sans-serif;position:relative">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid ${PRIMARY};padding-bottom:14px">
-      <div>${logo}<div style="font-size:16px;font-weight:800;color:${PRIMARY};margin-top:4px">${poEsc(s.company || 'AIRDOOR')}</div>
-        <div style="font-size:10px;color:#475569;max-width:360px;line-height:1.5;margin-top:2px">${poEsc(s.address || '')}</div>
-        <div style="font-size:10px;color:#475569">${poEsc([s.phone, s.email].filter(Boolean).join(' | '))}</div></div>
-      <div style="text-align:right"><div style="font-size:24px;font-weight:800;color:${PRIMARY};letter-spacing:1px">PURCHASE ORDER</div>
-        <div style="font-size:12px;margin-top:8px"><b>PO No.:</b> ${poEsc(doc.number || '—')}</div>
-        <div style="font-size:12px;margin-top:2px"><b>Date:</b> ${dateStr(doc.date)}</div></div>
-    </div>
-    <div style="display:flex;gap:18px;margin-top:18px">
-      <div style="flex:1;border:1px solid #cbd5e1;border-radius:6px;padding:10px 12px">
-        <div style="font-size:10px;font-weight:700;color:#64748b;letter-spacing:.5px">ORDER TO (SUPPLIER)</div>
-        <div style="font-size:13px;font-weight:700;margin-top:4px">${poEsc(doc.supplier || '—')}</div>
-        ${doc.address ? `<div style="font-size:11px;color:#475569;margin-top:2px">${poEsc(doc.address)}</div>` : ''}
-        ${doc.contact ? `<div style="font-size:11px;color:#475569;margin-top:2px">${poEsc(doc.contact)}</div>` : ''}
-      </div>
-      <div style="flex:1;border:1px solid #cbd5e1;border-radius:6px;padding:10px 12px">
-        <div style="font-size:10px;font-weight:700;color:#64748b;letter-spacing:.5px">PROJECT / DELIVERY SITE</div>
-        <div style="font-size:13px;font-weight:700;margin-top:4px">${poEsc(doc.project || '—')}</div>
-        ${doc.deliveryAddress ? `<div style="font-size:11px;color:#475569;margin-top:2px">${poEsc(doc.deliveryAddress)}</div>` : ''}
-        <div style="font-size:11px;margin-top:6px"><b>Delivery required by:</b> ${dateStr(doc.deliveryDate)}</div>
-      </div>
-    </div>
-    <table style="width:100%;border-collapse:collapse;margin-top:20px">
-      <thead><tr style="background:${PRIMARY};color:#fff">
-        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;width:44px">Sl.</th>
-        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;text-align:left">Item Description</th>
-        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;width:90px">Qty</th>
-        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;width:90px">Unit</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-    ${doc.notes ? `<div style="margin-top:20px"><div style="font-size:11px;font-weight:700;color:${PRIMARY}">Terms / Notes</div><div style="font-size:11px;color:#334155;white-space:pre-wrap;margin-top:4px;line-height:1.5">${poEsc(doc.notes)}</div></div>` : ''}
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:70px">
-      <div style="font-size:10px;color:#64748b;max-width:380px;line-height:1.5;border:1px dashed #94a3b8;padding:8px 10px;border-radius:4px">
+  const money = n => Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+  const gst = !!doc.gstPO;
+  const hasRate = (doc.items || []).some(it => poItemAmount(it) !== null);
+  const grandTotal = poTotal(doc.items);
+
+  // header (no logo): GST PO prints the billing / invoice address, otherwise the company's own details
+  const G = PO_GST_BILLING;
+  const headerLeft = gst
+    ? `<div style="font-size:10px;font-weight:700;color:${FORM_MUTED};letter-spacing:.5px;text-transform:uppercase">Billing / Invoice Address</div>
+       <div style="font-size:16px;font-weight:800;color:${FORM_NAVY};margin-top:3px">${poEsc(G.name)}</div>
+       <div style="font-size:10px;color:#475569;line-height:1.5;margin-top:2px"><b>GSTIN: ${poEsc(G.gstin)}</b></div>
+       <div style="font-size:10px;color:#475569;max-width:380px;line-height:1.5">${poEsc(G.address)}</div>
+       <div style="font-size:10px;color:#475569">Pincode: ${poEsc(G.pincode)}</div>
+       <div style="font-size:10px;color:#475569">Ph: ${poEsc(G.phones)}</div>`
+    : `<div style="font-size:16px;font-weight:800;color:${FORM_NAVY}">${poEsc(s.company || 'AIRDOOR')}</div>
+       <div style="font-size:10px;color:#475569;max-width:380px;line-height:1.5;margin-top:2px;white-space:pre-line">${poEsc(s.address || '')}</div>
+       <div style="font-size:10px;color:#475569">${poEsc([s.phone, s.email].filter(Boolean).join(' | '))}</div>`;
+
+  const cols = [{ h: 'Sl.', w: 44 }, { h: 'Item Description', align: 'left' }, { h: 'Qty', w: 76 }, { h: 'Unit', w: 70 }];
+  if (hasRate) cols.push({ h: 'Rate (₹)', w: 92, align: 'right' }, { h: 'Amount (₹)', w: 104, align: 'right' });
+  const rows = (doc.items || []).map((it, i) => {
+    const r = [String(i + 1), poEsc(it.desc), (it.qty === '' || it.qty == null) ? '—' : Number(it.qty).toLocaleString('en-IN', { maximumFractionDigits: 3 }), poEsc(it.unit || '—')];
+    if (hasRate) { const a = poItemAmount(it); r.push(a === null ? '—' : money(it.rate), a === null ? '—' : money(a)); }
+    return r;
+  });
+  const tfoot = hasRate ? `<tfoot><tr><td colspan="${cols.length - 1}" style="${FORM_CELL};text-align:right;font-weight:700">${gst ? 'Total (excl. GST)' : 'Total (excl. taxes)'}</td><td style="${FORM_CELL};text-align:right;font-weight:700">${money(grandTotal)}</td></tr></tfoot>` : '';
+
+  const supplier = `<div style="font-size:13px;font-weight:700;margin-top:4px">${poEsc(doc.supplier || '—')}</div>
+      ${doc.address ? `<div style="font-size:11px;color:#475569;margin-top:2px">${poEsc(doc.address)}</div>` : ''}
+      ${doc.contact ? `<div style="font-size:11px;color:#475569;margin-top:2px">${poEsc(doc.contact)}</div>` : ''}
+      ${gst && doc.supplierGstin ? `<div style="font-size:11px;margin-top:2px"><b>GSTIN:</b> ${poEsc(doc.supplierGstin)}</div>` : ''}`;
+  const site = `<div style="font-size:13px;font-weight:700;margin-top:4px">${poEsc(doc.project || '—')}</div>
+      ${doc.deliveryAddress ? `<div style="font-size:11px;color:#475569;margin-top:2px">${poEsc(doc.deliveryAddress)}</div>` : ''}
+      <div style="font-size:11px;margin-top:6px"><b>Delivery required by:</b> ${dateStr(doc.deliveryDate)}</div>`;
+
+  const body = `<div style="display:flex;gap:18px;margin-top:18px">${formBox('Order To (Supplier)', supplier)}${formBox('Project / Delivery Site', site)}</div>
+    <div data-fill-area style="flex:1;margin-top:20px">${formItemTable(cols, rows, tfoot)}
+      ${doc.notes ? `<div style="margin-top:16px"><div style="font-size:11px;font-weight:700;color:${FORM_NAVY}">Terms / Notes</div><div style="font-size:11px;color:#334155;white-space:pre-wrap;margin-top:4px;line-height:1.5">${poEsc(doc.notes)}</div></div>` : ''}
+    </div>`;
+
+  const footer = `<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px">
+      <div style="font-size:10px;color:${FORM_MUTED};max-width:380px;line-height:1.5;border:1px dashed #94a3b8;padding:8px 10px;border-radius:4px">
         This is a Purchase Order only. It is not an invoice or a tax document and is not a request for payment. Please quote the PO number on your delivery challan and invoice.</div>
-      <div style="text-align:center"><div style="width:190px;border-top:1px solid #1e293b;padding-top:5px;font-size:11px;font-weight:600">Authorised Signatory</div>
-        <div style="font-size:10px;color:#64748b">for ${poEsc(s.company || 'AIRDOOR')}</div></div>
-    </div>
-  </div>`;
+      <div style="text-align:center"><div style="width:190px;border-top:1px solid ${FORM_TEXT};padding-top:5px;font-size:11px;font-weight:600;margin-top:46px">Authorised Signatory</div>
+        <div style="font-size:10px;color:${FORM_MUTED}">for ${poEsc(gst ? G.name : (s.company || 'AIRDOOR'))}</div></div>
+    </div>`;
+
+  return formDocShell({
+    title: 'PURCHASE ORDER', headerLeft, body, footer,
+    meta: [['PO No.', poEsc(doc.number || '—')], ['Date', dateStr(doc.date)], ['Type', gst ? '<b>GST PO</b>' : 'Non-GST PO']]
+  });
 }
 
 function previewPO() {
@@ -7520,6 +7702,7 @@ function previewPO() {
   document.getElementById('po-preview-back').onclick = () => showPage('poForm');
   document.getElementById('po-preview-back').textContent = '← Edit';
   showPage('poPreview');
+  fitFormDoc(document.getElementById('po-preview').firstElementChild);
 }
 function viewPO(id) {
   const o = purchaseOrders.find(x => x.id === id);
@@ -7530,6 +7713,7 @@ function viewPO(id) {
   document.getElementById('po-preview-back').onclick = () => showPage('purchaseOrders');
   document.getElementById('po-preview-back').textContent = '← Back';
   showPage('poPreview');
+  fitFormDoc(document.getElementById('po-preview').firstElementChild);
 }
 
 async function _renderAndDownloadPO(doc) {
@@ -7541,6 +7725,7 @@ async function _renderAndDownloadPO(doc) {
     document.body.appendChild(tempDiv);
   }
   tempDiv.innerHTML = generatePOHTML(doc);
+  fitFormDoc(tempDiv.firstElementChild);
   if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   toast('Generating PDF…');
@@ -7862,64 +8047,45 @@ function generateDCHTML(doc) {
   const s = settings;
   const dateStr = d => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
   const dtStr = d => d ? new Date(d).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-  const PRIMARY = '#1A3D63';
-  const qtyStr = it => (it.qty === '' || it.qty == null) ? '—' : Number(it.qty).toLocaleString('en-IN', { maximumFractionDigits: 3 });
-  const cell = 'border:1px solid #cbd5e1;padding:7px 8px;font-size:12px';
-  const rows = (doc.items || []).map((it, i) => `<tr>
-      <td style="${cell};text-align:center">${i + 1}</td>
-      <td style="${cell};padding:7px 10px">${poEsc(it.desc)}</td>
-      <td style="${cell};text-align:center">${qtyStr(it)}</td>
-      <td style="${cell};text-align:center">${poEsc(it.unit || '—')}</td>
-      <td style="${cell};padding:7px 10px">${poEsc(it.remarks || '')}</td></tr>`).join('');
-  const logo = s.logoDataUrl ? `<img src="${s.logoDataUrl}" style="height:44px;max-width:180px;object-fit:contain" />` : '';
-  const sigBox = (title, name, sign, signedAt, forName) => `<div style="flex:1;border:1px solid #cbd5e1;border-radius:6px;padding:10px 12px">
-      <div style="font-size:10px;font-weight:700;color:#64748b;letter-spacing:.5px">${title}</div>
-      <div style="height:80px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #1e293b;margin-top:6px">${sign ? `<img src="${sign}" style="max-height:74px;max-width:100%;object-fit:contain" />` : '<span style="font-size:10px;color:#94a3b8">Signature</span>'}</div>
+  const cols = [{ h: 'Sl.', w: 44 }, { h: 'Item Description', align: 'left' }, { h: 'Qty', w: 72 }, { h: 'Unit', w: 70 }, { h: 'Remarks', w: 150, align: 'left' }];
+  const rows = (doc.items || []).map((it, i) => [String(i + 1), poEsc(it.desc), (it.qty === '' || it.qty == null) ? '—' : Number(it.qty).toLocaleString('en-IN', { maximumFractionDigits: 3 }), poEsc(it.unit || '—'), poEsc(it.remarks || '')]);
+
+  const headerLeft = `<div style="font-size:16px;font-weight:800;color:${FORM_NAVY}">${poEsc(s.company || 'AIRDOOR')}</div>
+       <div style="font-size:10px;color:#475569;max-width:380px;line-height:1.5;margin-top:2px;white-space:pre-line">${poEsc(s.address || '')}</div>
+       <div style="font-size:10px;color:#475569">${poEsc([s.phone, s.email].filter(Boolean).join(' | '))}</div>`;
+
+  const job = `<div style="font-size:13px;font-weight:700;margin-top:4px">${poEsc(doc.jobName || '—')}</div>
+      <div style="font-size:11px;margin-top:4px"><b>Job No.:</b> ${poEsc(doc.jobNo || '—')}</div>
+      ${doc.refNo ? `<div style="font-size:11px;margin-top:2px"><b>PO / WO Ref.:</b> ${poEsc(doc.refNo)}</div>` : ''}`;
+  const to = `<div style="font-size:13px;font-weight:700;margin-top:4px">${poEsc(doc.customer || '—')}</div>
+      ${doc.siteAddress ? `<div style="font-size:11px;color:#475569;margin-top:2px">${poEsc(doc.siteAddress)}</div>` : ''}
+      ${doc.vehicleNo ? `<div style="font-size:11px;margin-top:4px"><b>Vehicle No.:</b> ${poEsc(doc.vehicleNo)}</div>` : ''}`;
+
+  const sigBox = (title, name, sign, signedAt, forName) => `<div style="flex:1;border:1px solid ${FORM_BORDER};border-radius:6px;padding:10px 12px">
+      <div style="font-size:10px;font-weight:700;color:${FORM_MUTED};letter-spacing:.5px">${title}</div>
+      <div style="height:70px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid ${FORM_TEXT};margin-top:6px">${sign ? `<img src="${sign}" style="max-height:66px;max-width:100%;object-fit:contain" />` : '<span style="font-size:10px;color:#94a3b8">Signature</span>'}</div>
       <div style="font-size:12px;font-weight:700;margin-top:6px">${poEsc(name || '________________')}</div>
-      ${forName ? `<div style="font-size:10px;color:#64748b">${poEsc(forName)}</div>` : ''}
-      ${signedAt ? `<div style="font-size:10px;color:#64748b;margin-top:2px">Signed: ${dtStr(signedAt)}</div>` : ''}
+      ${forName ? `<div style="font-size:10px;color:${FORM_MUTED}">${poEsc(forName)}</div>` : ''}
+      ${signedAt ? `<div style="font-size:10px;color:${FORM_MUTED};margin-top:2px">Signed: ${dtStr(signedAt)}</div>` : ''}
     </div>`;
-  return `<div style="width:794px;min-height:1000px;box-sizing:border-box;padding:40px 46px;background:#fff;color:#1e293b;font-family:'DM Sans',Arial,sans-serif;position:relative">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid ${PRIMARY};padding-bottom:14px">
-      <div>${logo}<div style="font-size:16px;font-weight:800;color:${PRIMARY};margin-top:4px">${poEsc(s.company || 'AIRDOOR')}</div>
-        <div style="font-size:10px;color:#475569;max-width:360px;line-height:1.5;margin-top:2px">${poEsc(s.address || '')}</div>
-        <div style="font-size:10px;color:#475569">${poEsc([s.phone, s.email].filter(Boolean).join(' | '))}</div></div>
-      <div style="text-align:right"><div style="font-size:24px;font-weight:800;color:${PRIMARY};letter-spacing:1px">DELIVERY CHALLAN</div>
-        <div style="font-size:12px;margin-top:8px"><b>DC No.:</b> ${poEsc(doc.number || '—')}</div>
-        <div style="font-size:12px;margin-top:2px"><b>Date:</b> ${dateStr(doc.date)}</div></div>
-    </div>
-    <div style="display:flex;gap:18px;margin-top:18px">
-      <div style="flex:1;border:1px solid #cbd5e1;border-radius:6px;padding:10px 12px">
-        <div style="font-size:10px;font-weight:700;color:#64748b;letter-spacing:.5px">JOB DETAILS</div>
-        <div style="font-size:13px;font-weight:700;margin-top:4px">${poEsc(doc.jobName || '—')}</div>
-        <div style="font-size:11px;margin-top:4px"><b>Job No.:</b> ${poEsc(doc.jobNo || '—')}</div>
-        ${doc.refNo ? `<div style="font-size:11px;margin-top:2px"><b>PO / WO Ref.:</b> ${poEsc(doc.refNo)}</div>` : ''}
-      </div>
-      <div style="flex:1;border:1px solid #cbd5e1;border-radius:6px;padding:10px 12px">
-        <div style="font-size:10px;font-weight:700;color:#64748b;letter-spacing:.5px">DELIVERED TO</div>
-        <div style="font-size:13px;font-weight:700;margin-top:4px">${poEsc(doc.customer || '—')}</div>
-        ${doc.siteAddress ? `<div style="font-size:11px;color:#475569;margin-top:2px">${poEsc(doc.siteAddress)}</div>` : ''}
-        ${doc.vehicleNo ? `<div style="font-size:11px;margin-top:4px"><b>Vehicle No.:</b> ${poEsc(doc.vehicleNo)}</div>` : ''}
-      </div>
-    </div>
-    <table style="width:100%;border-collapse:collapse;margin-top:20px">
-      <thead><tr style="background:${PRIMARY};color:#fff">
-        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;width:44px">Sl.</th>
-        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;text-align:left">Item Description</th>
-        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;width:80px">Qty</th>
-        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;width:80px">Unit</th>
-        <th style="border:1px solid ${PRIMARY};padding:8px;font-size:11px;width:150px;text-align:left">Remarks</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-    <div style="font-size:11px;font-weight:700;margin-top:8px;text-align:right">Total item lines delivered: ${(doc.items || []).length}</div>
-    ${doc.notes ? `<div style="margin-top:16px"><div style="font-size:11px;font-weight:700;color:${PRIMARY}">Remarks</div><div style="font-size:11px;color:#334155;white-space:pre-wrap;margin-top:4px;line-height:1.5">${poEsc(doc.notes)}</div></div>` : ''}
-    <div style="font-size:11px;color:#334155;margin-top:34px;line-height:1.5">We confirm that the above items have been delivered / received at site in good condition and in the quantities stated.</div>
-    <div style="display:flex;gap:24px;margin-top:14px">
+
+  const body = `<div style="display:flex;gap:18px;margin-top:18px">${formBox('Job Details', job)}${formBox('Delivered To', to)}</div>
+    <div data-fill-area style="flex:1;margin-top:20px">${formItemTable(cols, rows)}
+      <div style="font-size:11px;font-weight:700;margin-top:8px;text-align:right">Total item lines delivered: ${(doc.items || []).length}</div>
+      ${doc.notes ? `<div style="margin-top:12px"><div style="font-size:11px;font-weight:700;color:${FORM_NAVY}">Remarks</div><div style="font-size:11px;color:#334155;white-space:pre-wrap;margin-top:4px;line-height:1.5">${poEsc(doc.notes)}</div></div>` : ''}
+    </div>`;
+
+  const footer = `<div style="font-size:11px;color:#334155;margin-top:20px;line-height:1.5">We confirm that the above items have been delivered / received at site in good condition and in the quantities stated.</div>
+    <div style="display:flex;gap:24px;margin-top:12px">
       ${sigBox('RECEIVED BY — CUSTOMER', doc.customerName, doc.customerSign, doc.customerSignedAt, doc.customer)}
       ${sigBox('DELIVERED BY — SITE ENGINEER', doc.engineerName, doc.engineerSign, doc.engineerSignedAt, 'for ' + (s.company || 'AIRDOOR'))}
     </div>
-    <div style="font-size:10px;color:#64748b;margin-top:22px;border:1px dashed #94a3b8;padding:8px 10px;border-radius:4px;line-height:1.5">This is a Delivery Challan only. It is not an invoice or a tax document and is not a request for payment.</div>
-  </div>`;
+    <div style="font-size:10px;color:${FORM_MUTED};margin-top:16px;border:1px dashed #94a3b8;padding:8px 10px;border-radius:4px;line-height:1.5">This is a Delivery Challan only. It is not an invoice or a tax document and is not a request for payment.</div>`;
+
+  return formDocShell({
+    title: 'DELIVERY CHALLAN', headerLeft, body, footer,
+    meta: [['DC No.', poEsc(doc.number || '—')], ['Date', dateStr(doc.date)]]
+  });
 }
 
 function previewDC() {
@@ -7928,6 +8094,7 @@ function previewDC() {
   document.getElementById('dc-preview-back').onclick = () => showPage('dcForm');
   document.getElementById('dc-preview-back').textContent = '← Edit';
   showPage('dcPreview');
+  fitFormDoc(document.getElementById('dc-preview').firstElementChild);
 }
 function viewDC(id) {
   const o = deliveryChallans.find(x => x.id === id);
@@ -7937,6 +8104,7 @@ function viewDC(id) {
   document.getElementById('dc-preview-back').onclick = () => showPage('deliveryChallans');
   document.getElementById('dc-preview-back').textContent = '← Back';
   showPage('dcPreview');
+  fitFormDoc(document.getElementById('dc-preview').firstElementChild);
 }
 
 async function _renderAndDownloadDC(doc) {
@@ -7948,6 +8116,7 @@ async function _renderAndDownloadDC(doc) {
     document.body.appendChild(tempDiv);
   }
   tempDiv.innerHTML = generateDCHTML(doc);
+  fitFormDoc(tempDiv.firstElementChild);
   if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
   // make sure signature images are decoded before capture
   await Promise.all([...tempDiv.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
@@ -8007,29 +8176,60 @@ function listenToAmc() {
 // ── Quarter helpers ──────────────────────────────────────
 // Returns array of 4 quarter objects: { label:'Q1', startDate, endDate, dueDate }
 // Quarters are relative to AMC startDate (3-month blocks).
-// dueDate = first day of that quarter (i.e. invoice due when quarter starts).
+// dueDate = first day after the quarter ends (invoice due once the quarter is over).
+const AMC_QTRS = ['Q1', 'Q2', 'Q3', 'Q4'];
+
 function amcQuarters(c) {
   if (!c.startDate) return [];
   const start = new Date(c.startDate);
-  return ['Q1','Q2','Q3','Q4'].map((label, i) => {
+  return AMC_QTRS.map((label, i) => {
     const qStart = new Date(start);
     qStart.setMonth(qStart.getMonth() + i * 3);
     const qEnd = new Date(qStart);
     qEnd.setMonth(qEnd.getMonth() + 3);
     qEnd.setDate(qEnd.getDate() - 1);
-    // dueDate = first day after quarter ends (i.e. qEnd + 1 day)
     const dueDate = new Date(qEnd);
     dueDate.setDate(dueDate.getDate() + 1);
     return { label, startDate: qStart.toISOString().slice(0,10), endDate: qEnd.toISOString().slice(0,10), dueDate: dueDate.toISOString().slice(0,10) };
   });
 }
 
-// Which quarters have reached their dueDate but not yet billed AND not pending
+// Generated (final) AMC proformas for a contract + quarter — this is the status given by the
+// "Is this an AMC bill? → contract + quarter" input on the Proforma form.
+function amcQtrProformas(c, label) {
+  return documents.filter(d => d.type === 'Proforma Invoice' && d.status === 'final' && d.isAmc === true && d.amcId === c.id && d.amcQuarter === label);
+}
+
+// State of one quarter (first match wins):
+//   proforma  = a proforma was generated for it (new)          📄
+//   billed    = marked billed (older confirmed data)           ✅
+//   invoiced  = an invoice was generated, awaiting confirm     🟡  (older flow, kept)
+//   due       = quarter has ended and nothing raised yet       🔴
+//   upcoming  = quarter not over yet                           ⏳
+function amcQtrState(c, label, today) {
+  today = today || new Date().toISOString().slice(0,10);
+  if (amcQtrProformas(c, label).length) return 'proforma';
+  if ((c.billedQuarters || []).includes(label)) return 'billed';
+  if ((c.pendingQuarters || {})[label]) return 'invoiced';
+  const q = amcQuarters(c).find(x => x.label === label);
+  return (q && q.dueDate <= today) ? 'due' : 'upcoming';
+}
+
+// Quarters that have reached their due date and have nothing raised against them
 function amcDueUnbilledQtrs(c) {
   const today = new Date().toISOString().slice(0,10);
-  const billed = c.billedQuarters || [];
-  const pending = c.pendingQuarters || {};
-  return amcQuarters(c).filter(q => q.dueDate <= today && !billed.includes(q.label) && !pending[q.label]);
+  return amcQuarters(c).filter(q => amcQtrState(c, q.label, today) === 'due');
+}
+
+// Each quarter = contract value ÷ 4.  raised = quarters with a proforma / invoice / billed mark.
+// pending = quarters with nothing raised yet (whether or not their due date has come).
+function amcSummary(c) {
+  const per = (Number(c.value) || 0) / 4;
+  const today = new Date().toISOString().slice(0,10);
+  const raised = AMC_QTRS.filter(q => ['proforma', 'billed', 'invoiced'].includes(amcQtrState(c, q, today)));
+  const pending = AMC_QTRS.filter(q => !raised.includes(q));
+  const due = amcDueUnbilledQtrs(c).map(q => q.label);
+  return { per, billed: raised, pending, due, billedAmt: per * raised.length, pendingAmt: per * pending.length, dueAmt: per * due.length };
 }
 
 function amcStatus(c) {
@@ -8052,38 +8252,36 @@ function amcStatusBadge(status) {
 }
 
 // ── Quarter billing tracker badge ────────────────────────
-// States: ⏳ upcoming | 🔴 due-unbilled | 🟡 invoice-pending | ✅ billed
+// States: 📄 proforma generated | ✅ billed | 🟡 invoice generated | 🔴 due, not billed | ⏳ upcoming
 function amcQtrsBadge(c) {
   const qtrs = amcQuarters(c);
   if (!qtrs.length) return '—';
   const today = new Date().toISOString().slice(0,10);
-  const billed = c.billedQuarters || [];          // ['Q1','Q3'] — confirmed paid
-  const pending = c.pendingQuarters || {};        // { Q2: 'invoiceId' } — invoice generated, not yet confirmed
-
   return qtrs.map(q => {
-    const reached = q.dueDate <= today;
-    const isBilled  = billed.includes(q.label);
-    const isPending = !!pending[q.label];
-
+    const state = amcQtrState(c, q.label, today);
+    const ps = state === 'proforma' ? amcQtrProformas(c, q.label) : [];
     let bg, icon, tip, onclick;
-    if (isBilled) {
+    if (state === 'proforma') {
+      bg='#dbeafe'; icon='📄'; tip=`${q.label} — proforma ${ps[0].number || ''} generated (click to view)`;
+      onclick=`amcViewInvoice('${c.id}','${q.label}')`;
+    } else if (state === 'billed') {
       bg='#dcfce7'; icon='✅'; tip=`${q.label} billed — click to view invoice`;
       onclick=`amcViewInvoice('${c.id}','${q.label}')`;
-    } else if (isPending) {
+    } else if (state === 'invoiced') {
       bg='#fef3c7'; icon='🟡'; tip=`${q.label} invoice generated — click to mark as billed or view`;
       onclick=`amcPendingClick('${c.id}','${q.label}')`;
-    } else if (reached) {
-      bg='#fef2f2'; icon='🔴'; tip=`${q.label} due — click to issue invoice`;
+    } else if (state === 'due') {
+      bg='#fef2f2'; icon='🔴'; tip=`${q.label} due — click to create the proforma`;
       onclick=`amcIssueInvoice('${c.id}','${q.label}')`;
     } else {
-      bg='#f3f4f6'; icon='⏳'; tip=`${q.label} upcoming`;
-      onclick='';
+      bg='#f3f4f6'; icon='⏳'; tip=`${q.label} upcoming (due ${q.dueDate}) — click to create the proforma early`;
+      onclick=`amcIssueInvoice('${c.id}','${q.label}')`;
     }
-    return `<span title="${tip}" style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;background:${bg};margin:1px;cursor:${onclick?'pointer':'default'}" ${onclick?`onclick="${onclick}"`:''}>${icon}${q.label}</span>`;
+    return `<span title="${tip}" style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;background:${bg};margin:1px;cursor:pointer" onclick="${onclick}">${icon}${q.label}</span>`;
   }).join('');
 }
 
-// Called after invoice is generated — mark quarter as pending (🟡) with invoice ID
+// Called after a Tax Invoice is generated from the AMC page — mark quarter as pending (🟡) with invoice ID
 function _amcMarkQtrPending(amcId, qtrLabel, invoiceId) {
   const c = amcContracts.find(x => x.id === amcId);
   if (!c || !qtrLabel || !invoiceId) return;
@@ -8100,7 +8298,6 @@ function amcPendingClick(amcId, qtrLabel) {
   const invoiceId = (c.pendingQuarters || {})[qtrLabel];
   const choice = confirm(`${qtrLabel} — Invoice generated.\n\nOK = Mark as Billed ✅\nCancel = View Invoice`);
   if (choice) {
-    // Mark billed: move from pendingQuarters to billedQuarters
     const pending = { ...(c.pendingQuarters || {}) };
     delete pending[qtrLabel];
     const billed = [...new Set([...(c.billedQuarters || []), qtrLabel])];
@@ -8113,15 +8310,15 @@ function amcPendingClick(amcId, qtrLabel) {
   }
 }
 
-// Clicking ✅ — navigate to invoice in list
+// Clicking 📄 / ✅ — open the proforma / invoice in the list
 function amcViewInvoice(amcId, qtrLabel) {
   const c = amcContracts.find(x => x.id === amcId);
   if (!c) return;
-  const invoiceId = (c.billedInvoices || {})[qtrLabel] || (c.pendingQuarters || {})[qtrLabel];
+  const ps = amcQtrProformas(c, qtrLabel);
+  const invoiceId = ps.length ? ps[0].id : ((c.billedInvoices || {})[qtrLabel] || (c.pendingQuarters || {})[qtrLabel]);
   if (!invoiceId) { toast('Invoice not found', 'error'); return; }
   showPage('list');
   filterDocs('all');
-  // Highlight/open the invoice
   setTimeout(() => {
     const row = document.querySelector(`[data-doc-id="${invoiceId}"]`);
     if (row) { row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.style.background = '#fef3c7'; setTimeout(() => row.style.background = '', 2000); }
@@ -8134,16 +8331,14 @@ function renderAmcTable() {
   const tbody = document.getElementById('amc-tbody');
   if (!tbody) return;
 
-  // Populate customer filter
   const custSel = document.getElementById('amc-filter-customer');
-  if (custSel) { const cur = custSel.value; custSel.innerHTML = '<option value="">All Customers</option>' + customers.map(c => `<option value="${c.name}">${c.name}</option>`).join(''); custSel.value = cur; }
+  if (custSel) { const cur = custSel.value; custSel.innerHTML = '<option value="">All Customers</option>' + customers.map(c => `<option value="${poEsc(c.name)}">${poEsc(c.name)}</option>`).join(''); custSel.value = cur; }
 
-  // Populate project filter
   const projSel = document.getElementById('amc-filter-project');
   if (projSel) {
     const cur = projSel.value;
     const projNames = [...new Set(amcContracts.map(c => c.projectName).filter(Boolean))].sort();
-    projSel.innerHTML = '<option value="">All Projects</option>' + projNames.map(p => `<option value="${p}">${p}</option>`).join('');
+    projSel.innerHTML = '<option value="">All Projects</option>' + projNames.map(p => `<option value="${poEsc(p)}">${poEsc(p)}</option>`).join('');
     projSel.value = cur;
   }
 
@@ -8151,34 +8346,37 @@ function renderAmcTable() {
   const filterProj   = document.getElementById('amc-filter-project')?.value || '';
   const filterStatus = document.getElementById('amc-filter-status')?.value || '';
   const filterQtr    = document.getElementById('amc-filter-qtr')?.value || '';
+  const today = new Date().toISOString().slice(0,10);
 
   let rows = amcContracts.filter(c => {
     if (filterCust && c.customerName !== filterCust) return false;
     if (filterProj && c.projectName !== filterProj) return false;
     if (filterStatus && amcStatus(c) !== filterStatus) return false;
-    if (filterQtr) {
-      const today = new Date().toISOString().slice(0,10);
-      const billed = c.billedQuarters || [];
-      const qtrs = amcQuarters(c);
-      const qtr = qtrs.find(q => q.label === filterQtr);
-      if (!qtr || qtr.dueDate > today || billed.includes(filterQtr)) return false;
-    }
+    if (filterQtr && amcQtrState(c, filterQtr, today) !== 'due') return false;   // quarter reached its due date and not billed
     return true;
   });
 
-  // Summary cards
+  // Summary cards (active contracts)
   const active = amcContracts.filter(c => amcStatus(c) === 'active');
+  const sums = active.map(amcSummary);
   const totalVal = active.reduce((s,c) => s + (Number(c.value) || 0), 0);
-  const dueNow = active.filter(c => amcDueUnbilledQtrs(c).length > 0);
-  const totalPending = active.reduce((s,c) => s + amcDueUnbilledQtrs(c).length, 0);
+  const dueNow = sums.filter(x => x.due.length > 0);
+  const totalDueQtrs = sums.reduce((s,x) => s + x.due.length, 0);
+  const billedAmt = sums.reduce((s,x) => s + x.billedAmt, 0);
+  const pendingAmt = sums.reduce((s,x) => s + x.pendingAmt, 0);
+  const pendingQtrs = sums.reduce((s,x) => s + x.pending.length, 0);
+  const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
   const el = id => document.getElementById(id);
   if (el('amc-stat-active'))       el('amc-stat-active').textContent = active.length;
   if (el('amc-stat-inv-due'))      el('amc-stat-inv-due').textContent = dueNow.length;
-  if (el('amc-stat-qtrs-pending')) el('amc-stat-qtrs-pending').textContent = totalPending;
-  if (el('amc-stat-value'))        el('amc-stat-value').textContent = '₹' + totalVal.toLocaleString('en-IN', {maximumFractionDigits:0});
+  if (el('amc-stat-qtrs-pending')) el('amc-stat-qtrs-pending').textContent = totalDueQtrs;
+  if (el('amc-stat-billed'))       el('amc-stat-billed').textContent = inr(billedAmt);
+  if (el('amc-stat-pending'))      el('amc-stat-pending').textContent = inr(pendingAmt);
+  if (el('amc-stat-pending-sub'))  el('amc-stat-pending-sub').textContent = pendingQtrs + ' quarter' + (pendingQtrs === 1 ? '' : 's') + ' not billed';
+  if (el('amc-stat-value'))        el('amc-stat-value').textContent = inr(totalVal);
 
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="10"><div class="empty-state"><div class="empty-icon">🔧</div><h3>No AMC contracts found</h3></div></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="11"><div class="empty-state"><div class="empty-icon">🔧</div><h3>No AMC contracts found</h3></div></td></tr>';
     return;
   }
 
@@ -8186,29 +8384,37 @@ function renderAmcTable() {
 
   tbody.innerHTML = rows.map(c => {
     const status = amcStatus(c);
+    const sm = amcSummary(c);
     const docCount = (c.documents || []).length;
     const docBtn = docCount > 0
       ? `<button class="btn btn-outline" style="padding:4px 8px;font-size:11px" onclick="openAmcDocs('${c.id}')">📄 ${docCount}</button>`
       : `<span style="color:var(--gray400);font-size:12px">—</span>`;
-    const dueQtrs = amcDueUnbilledQtrs(c);
-    const invoiceBtn = dueQtrs.length > 0
-      ? `<button class="btn btn-gold" style="padding:4px 8px;font-size:11px;animation:pulse 1.5s infinite" onclick="amcIssueInvoice('${c.id}','${dueQtrs[0].label}')">🧾 ${dueQtrs[0].label}</button>`
-      : `<button class="btn btn-outline" style="padding:4px 8px;font-size:11px;opacity:.5" onclick="amcIssueInvoice('${c.id}',null)" title="All due quarters billed">🧾</button>`;
+    const nextQ = sm.due[0] || sm.pending[0];
+    const invoiceBtn = sm.due.length > 0
+      ? `<button class="btn btn-gold" style="padding:4px 8px;font-size:11px;animation:pulse 1.5s infinite" title="Create the ${sm.due[0]} proforma" onclick="amcIssueInvoice('${c.id}','${sm.due[0]}')">🧾 ${sm.due[0]}</button>`
+      : nextQ
+        ? `<button class="btn btn-outline" style="padding:4px 8px;font-size:11px;opacity:.7" title="Create the ${nextQ} proforma (not due yet)" onclick="amcIssueInvoice('${c.id}','${nextQ}')">🧾 ${nextQ}</button>`
+        : `<button class="btn btn-outline" style="padding:4px 8px;font-size:11px;opacity:.5" onclick="amcIssueInvoice('${c.id}',null)" title="All quarters billed">🧾</button>`;
+    const taxItem = nextQ ? `<div style="padding:9px 14px;cursor:pointer;font-size:12px;color:var(--gray800);font-weight:600" onmouseover="this.style.background='var(--gray50)'" onmouseout="this.style.background='none'" onclick="toggleMenu('amc-menu-${c.id}');amcIssueInvoice('${c.id}','${nextQ}','Tax Invoice')">🧾 Issue Tax Invoice (${nextQ})</div>` : '';
+    const pendingCell = sm.pending.length > 0
+      ? `<span style="color:#b91c1c;font-weight:700">${inr(sm.pendingAmt)}</span><div style="font-size:10px;color:var(--gray500)">${sm.pending.join(', ')} not billed</div>${sm.due.length ? `<div style="font-size:10px;color:#b91c1c;font-weight:700">${sm.due.join(', ')} due now (${inr(sm.dueAmt)})</div>` : ''}`
+      : `<span style="color:#166534;font-weight:700">✓ Fully billed</span>`;
     return `<tr>
-      <td style="font-weight:700;color:var(--navy)">${c.customerName || '—'}</td>
-      <td style="font-size:12px;color:var(--gray600)">${c.projectName || '—'}</td>
-      <td style="font-size:12px;color:var(--gray600)">${c.contractNo || '—'}</td>
-      <td style="font-size:12px;max-width:160px">${c.scope || '—'}</td>
+      <td style="font-weight:700;color:var(--navy)">${poEsc(c.customerName || '—')}</td>
+      <td style="font-size:12px;color:var(--gray600)">${poEsc(c.projectName || '—')}</td>
+      <td style="font-size:12px;color:var(--gray600)">${poEsc(c.contractNo || '—')}</td>
+      <td style="font-size:12px;max-width:160px">${poEsc(c.scope || '—')}</td>
       <td style="font-size:11px;white-space:nowrap">${fmtDate(c.startDate)}<br><span style="color:var(--gray500)">→ ${fmtDate(c.endDate)}</span></td>
-      <td class="amount-cell">${c.value ? '₹' + Number(c.value).toLocaleString('en-IN',{maximumFractionDigits:0}) : '—'}</td>
+      <td class="amount-cell">${c.value ? inr(Number(c.value)) : '—'}</td>
       <td style="min-width:140px">${amcQtrsBadge(c)}</td>
+      <td style="min-width:120px">${pendingCell}</td>
       <td>${amcStatusBadge(status)}</td>
       <td>${docBtn}</td>
       <td>
         <div style="display:flex;gap:4px;flex-wrap:wrap">
           <button class="btn btn-outline" style="padding:4px 8px;font-size:11px" onclick="editAmc('${c.id}')">✏</button>
           ${invoiceBtn}
-          ${rowDeleteMenu('amc-menu-'+c.id,'deleteAmc',c.id,'this AMC contract')}
+          ${rowDeleteMenu('amc-menu-'+c.id,'deleteAmc',c.id,'this AMC contract', taxItem)}
         </div>
       </td>
     </tr>`;
@@ -8222,7 +8428,6 @@ function updateAmcDashWidget() {
   const titleEl = document.getElementById('amc-dash-title');
   if (!widget || !listEl) return;
 
-  // Collect all due-unbilled quarters across active contracts
   const dueItems = [];
   amcContracts.filter(c => amcStatus(c) === 'active').forEach(c => {
     amcDueUnbilledQtrs(c).forEach(q => dueItems.push({ c, q }));
@@ -8235,12 +8440,12 @@ function updateAmcDashWidget() {
   listEl.innerHTML = dueItems.slice(0,6).map(({ c, q }) => {
     return `<div style="display:flex;align-items:center;justify-content:space-between;background:#ffffff;border-radius:8px;padding:8px 12px;border:1px solid #fcd34d">
       <div>
-        <span style="font-weight:700;font-size:13px;color:#1A3D63">${c.customerName}</span>
-        ${c.projectName ? `<span style="font-size:11px;color:#64748b;margin-left:6px">• ${c.projectName}</span>` : ''}
-        <span style="font-size:11px;color:#64748b;margin-left:6px">${c.contractNo || ''}</span>
+        <span style="font-weight:700;font-size:13px;color:#1A3D63">${poEsc(c.customerName)}</span>
+        ${c.projectName ? `<span style="font-size:11px;color:#64748b;margin-left:6px">• ${poEsc(c.projectName)}</span>` : ''}
+        <span style="font-size:11px;color:#64748b;margin-left:6px">${poEsc(c.contractNo || '')}</span>
         <div style="font-size:11px;color:#475569;margin-top:1px">${q.label} — due since ${new Date(q.dueDate).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})} — ₹${(Number(c.value||0)/4).toLocaleString('en-IN',{maximumFractionDigits:0})}</div>
       </div>
-      <button class="btn btn-gold" style="padding:4px 10px;font-size:11px;white-space:nowrap" onclick="amcIssueInvoice('${c.id}','${q.label}')">Invoice ${q.label}</button>
+      <button class="btn btn-gold" style="padding:4px 10px;font-size:11px;white-space:nowrap" onclick="amcIssueInvoice('${c.id}','${q.label}')">Proforma ${q.label}</button>
     </div>`;
   }).join('');
 }
@@ -8252,6 +8457,103 @@ function updateAmcBadge() {
   const count = amcContracts.filter(c => amcStatus(c) === 'active' && amcDueUnbilledQtrs(c).length > 0).length;
   if (count > 0) { badge.textContent = count; badge.style.display = ''; }
   else { badge.style.display = 'none'; }
+}
+
+// ── Proforma form: "Is this an AMC bill?" ───────────────
+function amcContractsForClient() {
+  const name = (document.getElementById('client-name')?.value || '').trim().toLowerCase();
+  if (!name) return [];
+  return amcContracts.filter(c => (c.customerName || '').trim().toLowerCase() === name);
+}
+
+function refreshAmcContractSelect(keepValue) {
+  const sel = document.getElementById('doc-amc-contract');
+  if (!sel) return;
+  const cur = keepValue !== undefined ? keepValue : sel.value;
+  const list = amcContractsForClient();
+  sel.innerHTML = '<option value="">— Select contract —</option>' + list.map(c =>
+    `<option value="${poEsc(c.id)}">${poEsc(c.contractNo || 'No contract no.')}${c.projectName ? ' • ' + poEsc(c.projectName) : ''}${c.scope ? ' • ' + poEsc(c.scope.slice(0, 40)) : ''}</option>`).join('');
+  sel.value = list.some(c => c.id === cur) ? cur : '';
+  refreshAmcQuarterOptions();
+  updateAmcBillHint(list);
+}
+
+function refreshAmcQuarterOptions() {
+  const qSel = document.getElementById('doc-amc-quarter');
+  if (!qSel) return;
+  const c = amcContracts.find(x => x.id === document.getElementById('doc-amc-contract')?.value);
+  [...qSel.options].forEach(o => {
+    if (!o.value) return;
+    const ps = c ? amcQtrProformas(c, o.value).filter(d => d.id !== editingDocId) : [];
+    o.textContent = ps.length ? `${o.value} — already billed (${ps[0].number || 'proforma'})` : o.value;
+  });
+}
+
+function updateAmcBillHint(list) {
+  const hint = document.getElementById('amc-bill-hint');
+  if (!hint) return;
+  const yes = document.getElementById('amc-bill-yes')?.checked;
+  if (!yes) { hint.textContent = ''; return; }
+  const contracts = list || amcContractsForClient();
+  const c = amcContracts.find(x => x.id === document.getElementById('doc-amc-contract')?.value);
+  if (!(document.getElementById('client-name')?.value || '').trim()) hint.textContent = 'Enter / select the client first — their AMC contracts will be listed here.';
+  else if (!contracts.length) hint.textContent = 'No AMC contract found for this client. Add it under AMC Contracts first.';
+  else if (c) hint.textContent = `Each quarter of this contract = ₹${((Number(c.value) || 0) / 4).toLocaleString('en-IN', { maximumFractionDigits: 0 })} (contract value ÷ 4).`;
+  else hint.textContent = '';
+}
+
+function onAmcBillChange() {
+  const yes = document.getElementById('amc-bill-yes')?.checked;
+  const f = document.getElementById('amc-bill-fields');
+  if (f) f.style.display = yes ? '' : 'none';
+  if (!yes) {
+    const cs = document.getElementById('doc-amc-contract'); if (cs) cs.value = '';
+    const qs = document.getElementById('doc-amc-quarter'); if (qs) qs.value = '';
+  }
+  refreshAmcContractSelect();
+}
+function onAmcContractChange() { refreshAmcQuarterOptions(); updateAmcBillHint(); }
+function onAmcQuarterChange() { updateAmcBillHint(); }
+
+function resetAmcBillForm() {
+  ['amc-bill-yes', 'amc-bill-no'].forEach(id => { const e = document.getElementById(id); if (e) e.checked = false; });
+  const f = document.getElementById('amc-bill-fields'); if (f) f.style.display = 'none';
+  const cs = document.getElementById('doc-amc-contract'); if (cs) cs.innerHTML = '<option value="">— Select contract —</option>';
+  const qs = document.getElementById('doc-amc-quarter'); if (qs) qs.value = '';
+  const h = document.getElementById('amc-bill-hint'); if (h) h.textContent = '';
+}
+
+function setAmcBillForm(doc) {
+  const yes = doc.isAmc === true, no = doc.isAmc === false;
+  document.getElementById('amc-bill-yes').checked = yes;
+  document.getElementById('amc-bill-no').checked = no;
+  document.getElementById('amc-bill-fields').style.display = yes ? '' : 'none';
+  refreshAmcContractSelect(yes ? doc.amcId : '');
+  if (yes) { document.getElementById('doc-amc-quarter').value = doc.amcQuarter || ''; refreshAmcQuarterOptions(); updateAmcBillHint(); }
+}
+
+function amcBillFields() {
+  if (currentDocType !== 'Proforma Invoice') return {};
+  const yes = document.getElementById('amc-bill-yes')?.checked;
+  const no = document.getElementById('amc-bill-no')?.checked;
+  if (!yes) return { isAmc: no ? false : null, amcId: '', amcQuarter: '', amcContractNo: '' };
+  const id = document.getElementById('doc-amc-contract')?.value || '';
+  const c = amcContracts.find(x => x.id === id);
+  return { isAmc: true, amcId: id, amcQuarter: document.getElementById('doc-amc-quarter')?.value || '', amcContractNo: c ? (c.contractNo || '') : '' };
+}
+
+// Mandatory on Generate: Yes/No must be answered; "Yes" also needs a contract and a quarter.
+function validateAmcBill(doc) {
+  if (doc.type !== 'Proforma Invoice') return true;
+  if (doc.isAmc !== true && doc.isAmc !== false) { toast('Please select whether this proforma is an AMC bill (Yes / No)', 'error'); return false; }
+  if (doc.isAmc) {
+    if (!doc.amcId) { toast('Please select the AMC contract', 'error'); return false; }
+    if (!doc.amcQuarter) { toast('Please select the AMC quarter (Q1 – Q4)', 'error'); return false; }
+    const c = amcContracts.find(x => x.id === doc.amcId);
+    const dup = c ? amcQtrProformas(c, doc.amcQuarter).find(d => d.id !== editingDocId) : null;
+    if (dup && !confirm(`${doc.amcQuarter} of this contract already has proforma ${dup.number || ''}.\n\nGenerate another proforma for the same quarter?`)) return false;
+  }
+  return true;
 }
 
 // ── Modal helpers ───────────────────────────────────────
@@ -8405,48 +8707,47 @@ function openAmcDocs(id) {
   document.getElementById('amc-docs-modal').classList.add('open');
 }
 
-// qtrLabel: 'Q1'|'Q2'|'Q3'|'Q4'|null
-function amcIssueInvoice(id, qtrLabel) {
+// qtrLabel: 'Q1'..'Q4' | null (null = first due quarter, else first quarter with nothing raised)
+// docType: 'Proforma Invoice' (default — status comes from the AMC question on the proforma)
+//          'Tax Invoice'      (older flow — quarter is marked 🟡 once the invoice is generated)
+function amcIssueInvoice(id, qtrLabel, docType) {
   const c = amcContracts.find(x => x.id === id);
   if (!c) return;
-
-  const qtrs = amcQuarters(c);
-  let targetQtr = qtrLabel ? qtrs.find(q => q.label === qtrLabel) : (amcDueUnbilledQtrs(c)[0] || qtrs[0]);
-  if (!targetQtr) targetQtr = qtrs[0];
-
+  docType = docType || 'Proforma Invoice';
+  const sm = amcSummary(c);
+  const q = qtrLabel || sm.due[0] || sm.pending[0];
+  if (!q) { toast('All 4 quarters of this contract are already billed', 'success'); return; }
   const qtrValue = (Number(c.value) || 0) / 4;
   const cust = customers.find(x => x.name === c.customerName);
 
-  // Set pending context — will be consumed after invoice generated
-  pendingAmcQtr = { amcId: id, qtrLabel: targetQtr.label };
-
+  pendingAmcQtr = null;
   startNewDocument();
-  selectType('Tax Invoice');
+  selectType(docType);
+  if (docType === 'Tax Invoice') pendingAmcQtr = { amcId: id, qtrLabel: q };   // consumed after the invoice is generated
 
+  document.getElementById('client-name').value = c.customerName || '';
   if (cust) {
+    document.getElementById('client-gst').value = cust.gst || '';
+    document.getElementById('client-address').value = cust.address || '';
+    document.getElementById('client-contact').value = cust.contact || '';
     const custSel = document.getElementById('customer-select');
-    if (custSel) { custSel.value = cust.id; fillCustomerFromSelect(); }
-  } else {
-    const nameEl = document.getElementById('client-name');
-    if (nameEl) nameEl.value = c.customerName;
+    if (custSel) custSel.value = cust.id;
   }
-
-  if (c.projectName) {
-    const wsEl = document.getElementById('doc-worksite');
-    if (wsEl) wsEl.value = c.projectName;
-  }
-
+  if (c.projectName) { const wsEl = document.getElementById('doc-worksite'); if (wsEl) wsEl.value = c.projectName; }
+  const label = docType === 'Tax Invoice' ? 'AMC Invoice' : 'AMC Proforma';
   const notesEl = document.getElementById('doc-notes');
-  if (notesEl) notesEl.value = `AMC Invoice — ${targetQtr.label} — Contract: ${c.contractNo || ''}${c.scope ? '\n'+c.scope : ''}`;
+  if (notesEl) notesEl.value = `${label} — ${q} — Contract: ${c.contractNo || ''}${c.scope ? '\n' + c.scope : ''}`;
 
-  const firstDescEl = document.querySelector('#items-tbody tr:first-child .item-desc');
-  const firstQtyEl  = document.querySelector('#items-tbody tr:first-child .item-qty');
-  const firstRateEl = document.querySelector('#items-tbody tr:first-child .item-rate');
-  if (firstDescEl) firstDescEl.value = `AMC ${targetQtr.label} — ${c.scope || c.customerName}${c.projectName ? ' ('+c.projectName+')' : ''}`;
-  if (firstQtyEl)  firstQtyEl.value  = 1;
-  if (firstRateEl) { firstRateEl.value = qtrValue.toFixed(2); calcTotals(); }
-
-  toast(`Invoice pre-filled — ${c.customerName} ${targetQtr.label} ₹${qtrValue.toLocaleString('en-IN',{maximumFractionDigits:0})} ✓ — Generate to mark as pending`, 'success');
+  const row = document.querySelector('#items-container .item-row');
+  if (row) {
+    const inp = row.querySelectorAll('input');
+    inp[0].value = `AMC ${q} — ${c.scope || c.customerName}${c.projectName ? ' (' + c.projectName + ')' : ''}`;
+    inp[2].value = 1;
+    inp[4].value = qtrValue.toFixed(2);
+    recalcRow(inp[4]);
+  }
+  if (docType === 'Proforma Invoice') setAmcBillForm({ isAmc: true, amcId: id, amcQuarter: q });
+  toast(`${docType === 'Tax Invoice' ? 'Invoice' : 'Proforma'} pre-filled — ${c.customerName} ${q} ₹${qtrValue.toLocaleString('en-IN',{maximumFractionDigits:0})} ✓${docType === 'Tax Invoice' ? ' — Generate to mark as pending' : ''}`, 'success');
 }
 </script>
 </body>
